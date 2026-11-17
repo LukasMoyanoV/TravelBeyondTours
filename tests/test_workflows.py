@@ -1,0 +1,377 @@
+import os
+import tempfile
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+from unittest.mock import patch
+
+_database_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+_database_file.close()
+os.environ["DATABASE_URL"] = f"sqlite:///{Path(_database_file.name).as_posix()}"
+os.environ["OPERATOR_USERNAME"] = "test-operator"
+os.environ["OPERATOR_PASSWORD"] = "test-password"
+os.environ["OPERATOR_SESSION_SECRET"] = "test-session-secret-that-is-at-least-32-chars"
+os.environ["CORS_ORIGINS"] = "http://testserver,http://127.0.0.1:8000"
+os.environ["PIPEDRIVE_API_TOKEN"] = ""
+os.environ["PIPEDRIVE_API_BASE_URL"] = ""
+os.environ["PIPEDRIVE_SOURCE_LABEL_ID"] = ""
+
+from fastapi.testclient import TestClient
+
+from backend.database import Base, SessionLocal, engine
+from backend.main import app
+from backend.integrations import sync_journey_to_pipedrive, sync_quote_status_to_pipedrive
+from backend.models import Customer, Quote, TariffCard, Tour, TravelRequest
+from backend.seed_demo_data import seed_demo_data
+from backend.schemas import JourneyRequest
+from backend.services import NoTariffAvailable, calculate_quote
+
+
+class ProjectWorkflowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(app)
+        cls.client.__enter__()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.client.__exit__(None, None, None)
+        engine.dispose()
+        Path(_database_file.name).unlink(missing_ok=True)
+
+    def setUp(self):
+        self.client.cookies.clear()
+        os.environ["PIPEDRIVE_API_TOKEN"] = ""
+        os.environ["PIPEDRIVE_API_BASE_URL"] = ""
+        os.environ["PIPEDRIVE_SOURCE_LABEL_ID"] = ""
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
+        self.db = SessionLocal()
+        self.tariff = TariffCard(
+            destination="Patagonia",
+            travel_style="Luxury",
+            season_name="Todo el año",
+            net_rate=800,
+            public_rate=1000,
+            tax_rate=0.1,
+            currency="USD",
+            rule_version="test-1",
+            is_demo=True,
+            active=True,
+        )
+        self.db.add(self.tariff)
+        self.db.commit()
+
+    def tearDown(self):
+        self.db.close()
+
+    def _create_quote(self):
+        customer = Customer(
+            name="Ada Test",
+            email="ada@example.com",
+            language="es",
+        )
+        self.db.add(customer)
+        self.db.flush()
+        request = TravelRequest(
+            customer_id=customer.id,
+            destination="Patagonia",
+            travel_style="Luxury",
+            start_date="Verano 2027",
+            travel_period="Verano 2027",
+            travelers=2,
+            language="es",
+            consent=True,
+            consent_version="test",
+            status="QUOTE_PENDING_HITL",
+            integration_sync_status="pending",
+        )
+        self.db.add(request)
+        self.db.flush()
+        price = calculate_quote(
+            self.db,
+            travelers=2,
+            style="Luxury",
+            destination="Patagonia",
+            travel_period="Verano 2027",
+        )
+        quote = Quote(
+            request_id=request.id,
+            **price,
+            status="PENDING_HITL",
+        )
+        self.db.add(quote)
+        self.db.commit()
+        self.db.refresh(quote)
+        return quote.id
+
+    def _login(self):
+        response = self.client.post(
+            "/api/operator/auth/login",
+            json={"username": "test-operator", "password": "test-password"},
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+
+    def test_journey_requires_consent_and_valid_data(self):
+        future_date = (date.today() + timedelta(days=30)).isoformat()
+        response = self.client.post(
+            "/api/journey",
+            json={
+                "name": "Ada Test",
+                "email": "ada@example.com",
+                "destination": "Patagonia",
+                "travel_style": "Luxury",
+                "travel_period": future_date,
+                "travelers": 2,
+                "special_requirements": "<script>alert(1)</script> Vegan",
+                "language": "es",
+                "consent": True,
+            },
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["pipedrive_sync"], "pending_retry")
+        request = self.db.query(TravelRequest).one()
+        self.assertTrue(request.consent)
+        self.assertIsNotNone(request.consent_at)
+        self.assertNotIn("<script>", request.special_requirements)
+
+        rejected = self.client.post(
+            "/api/journey",
+            json={
+                "name": "Ada Test",
+                "email": "not-an-email",
+                "destination": "Patagonia",
+                "travel_style": "Luxury",
+                "travel_period": future_date,
+                "travelers": 0,
+                "consent": False,
+            },
+        )
+        self.assertEqual(rejected.status_code, 422)
+
+    def test_journey_saves_multi_destination_preferences_and_duration(self):
+        self.db.add(
+            TariffCard(
+                destination="Santiago",
+                travel_style="*",
+                season_name="Demo anual",
+                net_rate=620,
+                public_rate=775,
+                tax_rate=0.19,
+                currency="USD",
+                rule_version="test-1",
+                is_demo=True,
+                active=True,
+            )
+        )
+        self.db.add(
+            TariffCard(
+                destination="Patagonia",
+                travel_style="*",
+                season_name="Demo anual",
+                net_rate=800,
+                public_rate=1000,
+                tax_rate=0.1,
+                currency="USD",
+                rule_version="test-1",
+                is_demo=True,
+                active=True,
+            )
+        )
+        self.db.commit()
+        response = self.client.post(
+            "/api/journey",
+            json={
+                "first_name": "Ada",
+                "last_name": "Lovelace",
+                "email": "ada@example.com",
+                "origin": "United Kingdom",
+                "language": "en",
+                "destinations": ["Patagonia", "Santiago"],
+                "travel_motives": ["Photography", "Nature"],
+                "travel_period": "Summer 2027",
+                "duration_days": 5,
+                "travelers": 3,
+                "include_accommodation": True,
+                "accommodation_preferences": "Eco-lodge",
+                "message": "<script>alert(1)</script> Vegetarian",
+                "consent": True,
+            },
+        )
+
+        self.assertEqual(response.status_code, 201, response.text)
+        request = self.db.query(TravelRequest).one()
+        self.assertEqual(request.destinations, ["Patagonia", "Santiago"])
+        self.assertEqual(request.travel_motives, ["Photography", "Nature"])
+        self.assertEqual(request.duration_days, 5)
+        self.assertEqual(request.travelers, 3)
+        self.assertTrue(request.include_accommodation)
+        self.assertEqual(request.accommodation_preferences, "Eco-lodge")
+        self.assertNotIn("<script>", request.special_requirements)
+        quote = self.db.query(Quote).one()
+        self.assertEqual(quote.breakdown["duration_days"], 5)
+        self.assertEqual(
+            quote.breakdown["destinations"], ["Patagonia", "Santiago"]
+        )
+        self.assertTrue(quote.breakdown["accommodation_requested"])
+        self.assertFalse(quote.breakdown["accommodation_included_in_estimate"])
+
+    def test_operator_routes_require_authentication(self):
+        response = self.client.get("/api/operator/quotes")
+        self.assertEqual(response.status_code, 401)
+
+    def test_price_adjustment_is_audited_and_payment_is_single_and_gated(self):
+        quote_id = self._create_quote()
+        self.assertEqual(
+            self.client.post(
+                "/api/payments",
+                json={"quote_id": quote_id, "amount": 100},
+            ).status_code,
+            409,
+        )
+        self._login()
+
+        adjustment = self.client.patch(
+            f"/api/operator/quotes/{quote_id}/price",
+            json={"total": 2500, "reason": "Ajuste por temporada"},
+        )
+        self.assertEqual(adjustment.status_code, 200, adjustment.text)
+
+        approved = self.client.post(
+            f"/api/operator/quotes/{quote_id}/approval",
+            json={"approved": True},
+        )
+        self.assertEqual(approved.status_code, 200, approved.text)
+        quote = self.db.query(Quote).filter_by(id=quote_id).one()
+        self.assertEqual(quote.approved_by, "test-operator")
+        self.assertIsNotNone(quote.approved_at)
+        self.assertEqual(quote.pipedrive_deal_id, None)
+
+        over_limit = self.client.post(
+            "/api/payments",
+            json={"quote_id": quote_id, "amount": 999999},
+        )
+        self.assertEqual(over_limit.status_code, 422)
+
+        paid = self.client.post(
+            "/api/payments",
+            json={"quote_id": quote_id, "amount": 1000},
+        )
+        self.assertEqual(paid.status_code, 201, paid.text)
+        duplicate = self.client.post(
+            "/api/payments",
+            json={"quote_id": quote_id, "amount": 1000},
+        )
+        self.assertEqual(duplicate.status_code, 409)
+
+    def test_pipedrive_person_deal_label_and_approval_sync(self):
+        os.environ["PIPEDRIVE_API_TOKEN"] = "server-only-token"
+        os.environ["PIPEDRIVE_API_BASE_URL"] = "https://sandbox.example/api/v2"
+        os.environ["PIPEDRIVE_SOURCE_LABEL_ID"] = "17"
+        quote_id = self._create_quote()
+        quote = self.db.query(Quote).filter_by(id=quote_id).one()
+
+        class FakeResponse:
+            def __init__(self, entity_id):
+                self.entity_id = entity_id
+
+            def raise_for_status(self):
+                return None
+
+            def json(self):
+                return {"success": True, "data": {"id": self.entity_id}}
+
+        with patch(
+            "backend.integrations.httpx.request",
+            side_effect=[FakeResponse(31), FakeResponse(41)],
+        ) as request:
+            self.assertTrue(sync_journey_to_pipedrive(self.db, quote.request, quote))
+        self.assertEqual(quote.request.pipedrive_person_id, 31)
+        self.assertEqual(quote.pipedrive_deal_id, 41)
+        deal_payload = request.call_args_list[1].kwargs["json"]
+        self.assertEqual(deal_payload["label_ids"], [17])
+        self.assertEqual(quote.request.integration_sync_status, "synced")
+
+        quote.status = "APPROVED"
+        self.db.commit()
+        with patch(
+            "backend.integrations.httpx.request",
+            return_value=FakeResponse(41),
+        ) as request:
+            self.assertTrue(sync_quote_status_to_pipedrive(self.db, quote, True))
+        self.assertEqual(request.call_args.kwargs["json"]["status"], "open")
+
+    def test_rejection_requires_a_reason_and_is_in_history(self):
+        quote_id = self._create_quote()
+        self._login()
+
+        missing_reason = self.client.post(
+            f"/api/operator/quotes/{quote_id}/approval",
+            json={"approved": False},
+        )
+        self.assertEqual(missing_reason.status_code, 422)
+
+        rejected = self.client.post(
+            f"/api/operator/quotes/{quote_id}/approval",
+            json={"approved": False, "rejection_reason": "Fuera de temporada"},
+        )
+        self.assertEqual(rejected.status_code, 200, rejected.text)
+        quote = self.db.query(Quote).filter_by(id=quote_id).one()
+        self.assertEqual(quote.rejected_by, "test-operator")
+        self.assertIsNotNone(quote.rejected_at)
+        self.assertEqual(quote.rejection_reason, "Fuera de temporada")
+        history = self.client.get("/api/operator/quotes/history")
+        self.assertEqual(history.status_code, 200)
+        self.assertEqual(history.json()[0]["status"], "REJECTED")
+
+    def test_tariff_snapshot_uses_database_rule_and_season(self):
+        quote = calculate_quote(
+            self.db,
+            travelers=2,
+            style="Luxury",
+            destination="Patagonia",
+            travel_period="Verano 2027",
+        )
+        self.assertEqual(quote["breakdown"]["net_amount"], 1600)
+        self.assertEqual(quote["breakdown"]["margin"], 400)
+        self.assertEqual(quote["breakdown"]["taxes"], 200)
+        self.assertEqual(quote["rule_version"], "test-1")
+
+        with self.assertRaises(NoTariffAvailable):
+            calculate_quote(
+                self.db,
+                travelers=2,
+                style="Luxury",
+                destination="Atacama",
+                travel_period="Verano 2027",
+            )
+
+    def test_demo_seed_contains_only_south_american_destinations_and_demo_rates(self):
+        seed_demo_data()
+        tours = self.db.query(Tour).all()
+        destinations = {tour.destination for tour in tours}
+        self.assertIn("Patagonia", destinations)
+        self.assertIn("Uyuni", destinations)
+        self.assertNotIn("Thailand", destinations)
+        tariffs = self.db.query(TariffCard).all()
+        self.assertTrue(tariffs)
+        self.assertTrue(all(tariff.is_demo for tariff in tariffs))
+        self.assertIn(
+            "Rio de Janeiro", {tariff.destination for tariff in tariffs}
+        )
+
+    def test_schema_rejects_dates_in_the_past(self):
+        with self.assertRaises(ValueError):
+            JourneyRequest(
+                name="Ada Test",
+                email="ada@example.com",
+                destination="Patagonia",
+                travel_style="Luxury",
+                travel_period="2000-01-01",
+                travelers=2,
+                consent=True,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

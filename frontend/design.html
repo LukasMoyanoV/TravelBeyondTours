@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Your Journey — Travel Beyond Tours</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="design-page">
+<header class="design-header">
+  <nav aria-label="Main navigation">
+    <a id="design-home-link" class="brand" href="/?lang=en#tours" data-i18n="backToDestinations">← Destinations</a>
+    <a href="/#tours" data-i18n="navTours">Private journeys</a>
+    <label class="language-label" for="language-picker" data-i18n="languageLabel">Language</label>
+    <select id="language-picker" aria-label="Language">
+      <option value="en">EN</option>
+      <option value="es">ES</option>
+      <option value="pt">PT</option>
+    </select>
+  </nav>
+</header>
+
+<main>
+<section id="journey" class="journey">
+  <div class="journey-heading section-title">
+    <p class="eyebrow" data-i18n="journeyEyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
+    <h1 data-i18n="journeyTitle">Let's plan your journey</h1>
+    <p data-i18n="journeyDescription">Tell us what you have in mind. Our team will review your request and get back to you within two business days.</p>
+  </div>
+
+  <div class="journey-layout">
+    <aside class="journey-aside">
+      <div class="journey-aside-copy">
+        <p class="eyebrow" data-i18n="journeyAsideEyebrow">A JOURNEY THAT FEELS LIKE YOU</p>
+        <h2 data-i18n="journeyAsideTitle">From a first idea to a map full of possibility.</h2>
+        <p data-i18n="journeyAsideDescription">Choose the places, pace, and experiences that make you feel most alive. A real travel specialist will take it from here.</p>
+      </div>
+      <div class="journey-route-art" aria-hidden="true">
+        <span class="route-sun"></span>
+        <span class="route-line"></span>
+        <span class="route-pin route-pin-start"></span>
+        <span class="route-pin route-pin-end"></span>
+        <span class="route-leaf route-leaf-one"></span>
+        <span class="route-leaf route-leaf-two"></span>
+      </div>
+      <div class="journey-aside-note">
+        <span class="journey-note-icon" aria-hidden="true">✦</span>
+        <p data-i18n="journeyAsideNote">No fixed package. Just thoughtful travel, shaped around you.</p>
+      </div>
+    </aside>
+
+    <div class="journey-form-card">
+      <ol class="journey-stepper" aria-label="Journey planning steps">
+        <li class="is-current" data-step="0" aria-current="step"><span>01</span><small data-i18n="wizardDestination">Places</small></li>
+        <li data-step="1"><span>02</span><small data-i18n="wizardTiming">When</small></li>
+        <li data-step="2"><span>03</span><small data-i18n="wizardInterests">Interests</small></li>
+        <li data-step="3"><span>04</span><small data-i18n="wizardStay">Stay</small></li>
+        <li data-step="4"><span>05</span><small data-i18n="wizardContact">Contact</small></li>
+      </ol>
+
+      <div class="progress" role="progressbar" aria-label="Form progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+        <span id="progress"></span>
+      </div>
+
+      <form id="journey-form" novalidate>
+      <input type="hidden" name="language" value="en">
+
+    <div class="step active">
+      <h3 data-i18n="stepDestination">1. Choose your destinations</h3>
+      <p class="step-hint" data-i18n="destinationHint">Select all the places you'd like to visit.</p>
+      <div class="choice-grid">
+        <label class="choice"><input type="checkbox" name="destinations" value="Santiago"><span data-i18n="destinationSantiago">Santiago</span></label>
+        <label class="choice"><input type="checkbox" name="destinations" value="Valparaíso"><span data-i18n="destinationValparaiso">Valparaíso</span></label>
+        <label class="choice"><input type="checkbox" name="destinations" value="Wine Country"><span data-i18n="destinationWine">Wine Country</span></label>
+        <label class="choice"><input type="checkbox" name="destinations" value="Andes Mountains"><span data-i18n="destinationAndes">Andes Mountains</span></label>
+        <label class="choice"><input type="checkbox" name="destinations" value="Patagonia"><span data-i18n="destinationPatagonia">Patagonia</span></label>
+        <label class="choice"><input type="checkbox" name="destinations" value="Argentina"><span data-i18n="destinationArgentina">Argentina</span></label>
+        <label class="choice"><input type="checkbox" name="destinations" value="Rio de Janeiro"><span data-i18n="destinationRio">Rio de Janeiro</span></label>
+        <label class="choice choice-flexible"><input type="checkbox" name="destinations" value="I'm not sure yet"><span data-i18n="destinationFlexible">I'm not sure yet</span></label>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3 data-i18n="stepTiming">2. When and for how long?</h3>
+      <label for="travel-period" data-i18n="travelPeriodLabel">When would you like to travel?</label>
+      <input id="travel-period" name="travel_period" type="text" data-i18n-placeholder="travelPeriodPlaceholder" placeholder="e.g. January 2027, summer 2027, or Jan 10–20, 2027" required minlength="3" maxlength="160">
+      <div class="field-row">
+        <div>
+          <label for="duration-days" data-i18n="durationLabel">How many days?</label>
+          <input id="duration-days" name="duration_days" type="number" min="1" max="90" value="7" required>
+        </div>
+        <div>
+          <label for="travelers" data-i18n="travelersLabel">How many travelers?</label>
+          <input id="travelers" name="travelers" type="number" min="1" max="30" value="2" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3 data-i18n="stepMotives">3. What inspires your trip?</h3>
+      <p class="step-hint" data-i18n="motivesHint">Choose as many as you like.</p>
+      <div class="choice-grid">
+        <label class="choice"><input type="checkbox" name="travel_motives" value="Photography"><span data-i18n="motivePhotography">Photography</span></label>
+        <label class="choice"><input type="checkbox" name="travel_motives" value="Adventure"><span data-i18n="motiveAdventure">Adventure</span></label>
+        <label class="choice"><input type="checkbox" name="travel_motives" value="Culture and history"><span data-i18n="motiveCulture">Culture and history</span></label>
+        <label class="choice"><input type="checkbox" name="travel_motives" value="Nature"><span data-i18n="motiveNature">Nature</span></label>
+        <label class="choice"><input type="checkbox" name="travel_motives" value="Relaxation"><span data-i18n="motiveRelaxation">Relaxation</span></label>
+        <label class="choice"><input type="checkbox" name="travel_motives" value="Sports and outdoor activities"><span data-i18n="motiveSports">Sports and outdoor activities</span></label>
+        <label class="choice"><input type="checkbox" name="travel_motives" value="Food and wine"><span data-i18n="motiveFood">Food and wine</span></label>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3 data-i18n="stepAccommodation">4. Would you like us to include accommodation?</h3>
+      <div class="radio-row">
+        <label class="choice"><input type="radio" name="include_accommodation" value="true" required><span data-i18n="yes">Yes</span></label>
+        <label class="choice"><input type="radio" name="include_accommodation" value="false" required><span data-i18n="no">No</span></label>
+      </div>
+      <label for="accommodation-preferences" data-i18n="accommodationPreferencesLabel">Accommodation preferences (optional)</label>
+      <textarea id="accommodation-preferences" name="accommodation_preferences" maxlength="500" data-i18n-placeholder="accommodationPreferencesPlaceholder" placeholder="For example: boutique hotels, twin rooms, or an eco-lodge"></textarea>
+      <p class="step-hint" data-i18n="accommodationNote">We will confirm accommodation availability and pricing with you.</p>
+    </div>
+
+    <div class="step">
+      <h3 data-i18n="stepContact">5. How can we reach you?</h3>
+      <div class="field-row">
+        <div>
+          <label for="first-name" data-i18n="firstNameLabel">First name</label>
+          <input id="first-name" name="first_name" autocomplete="given-name" required maxlength="100">
+        </div>
+        <div>
+          <label for="last-name" data-i18n="lastNameLabel">Last name</label>
+          <input id="last-name" name="last_name" autocomplete="family-name" required maxlength="100">
+        </div>
+      </div>
+      <label for="email" data-i18n="emailLabel">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+      <label for="origin" data-i18n="originLabel">Where are you traveling from?</label>
+      <input id="origin" name="origin" autocomplete="country-name" maxlength="150">
+      <label for="message" data-i18n="messageLabel">Anything else you'd like us to know? (optional)</label>
+      <textarea id="message" name="message" maxlength="2000" data-i18n-placeholder="messagePlaceholder" placeholder="Share any preferences or special requests"></textarea>
+      <label class="consent">
+        <input name="consent" type="checkbox" value="true" required>
+        <span><span data-i18n="consentLabel">I agree to the processing of my data to manage this request under the</span> <a href="/privacy.html" target="_blank" rel="noopener" data-i18n="privacyLink">privacy notice</a>.</span>
+      </label>
+    </div>
+
+    <div class="form-buttons">
+      <button type="button" id="back" class="secondary" data-i18n="back">Back</button>
+      <button type="button" id="next" data-i18n="next">Continue</button>
+      <button type="submit" id="send" hidden data-i18n="submitJourney">Send my request</button>
+    </div>
+      </form>
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<a id="whatsapp-link" class="whatsapp" target="_blank" rel="noopener" hidden data-i18n="whatsappGeneral">Contact us on WhatsApp</a>
+
+<script src="/translations.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

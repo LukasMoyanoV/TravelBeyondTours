@@ -1,0 +1,7 @@
+.env
+.venv/
+travel_beyond.db
+travel_beyond.db-*
+__pycache__/
+*.py[cod]
+.pytest_cache/

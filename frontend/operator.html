@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administración — Travel Beyond Tours</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="operator-page">
+  <section id="login-panel" class="operator-login-screen">
+    <a class="operator-login-brand" href="/">
+      <span class="operator-brand-mark" aria-hidden="true">T</span>
+      <span>TRAVEL BEYOND <small>TOURS · OPERATIONS</small></span>
+    </a>
+    <div class="login-card">
+      <div class="login-illustration" aria-hidden="true">
+        <span class="login-sun"></span>
+        <span class="login-mountain login-mountain-back"></span>
+        <span class="login-mountain login-mountain-front"></span>
+        <span class="login-path"></span>
+      </div>
+      <p class="operator-eyebrow">ESPACIO DE ADMINISTRACIÓN</p>
+      <h1>Tu base de operaciones.</h1>
+      <p class="login-description">Inicia sesión para revisar solicitudes, gestionar cotizaciones y dar seguimiento a cada viaje.</p>
+      <div id="login-message" class="operator-alert" role="status" aria-live="polite" hidden></div>
+      <form id="login-form" class="login-form">
+        <label>Usuario
+          <input name="username" autocomplete="username" required>
+        </label>
+        <label>Contraseña
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button type="submit">Entrar al dashboard <span aria-hidden="true">→</span></button>
+      </form>
+      <a class="login-back-link" href="/">← Volver a Travel Beyond Tours</a>
+    </div>
+    <p class="login-footnote">Acceso privado para el equipo Travel Beyond Tours</p>
+  </section>
+
+  <div id="operator-dashboard" class="operator-dashboard" hidden>
+    <aside class="operator-sidebar">
+      <a class="operator-sidebar-brand" href="/" aria-label="Travel Beyond Tours, volver al sitio">
+        <span class="operator-brand-mark" aria-hidden="true">T</span>
+        <span>TRAVEL BEYOND<small>OPERATIONS</small></span>
+      </a>
+      <p class="operator-nav-label">GESTIÓN</p>
+      <nav id="operator-navigation" class="operator-navigation" aria-label="Secciones de administración">
+        <button type="button" class="operator-nav-item is-active" data-view="overview"><span aria-hidden="true">⌂</span>Resumen</button>
+        <button type="button" class="operator-nav-item" data-view="pending"><span aria-hidden="true">✦</span>Nuevas solicitudes<i id="pending-nav-count">0</i></button>
+        <button type="button" class="operator-nav-item" data-view="journeys"><span aria-hidden="true">⌁</span>Todos los viajes</button>
+        <button type="button" class="operator-nav-item" data-view="history"><span aria-hidden="true">◷</span>Historial</button>
+        <button type="button" class="operator-nav-item" data-view="integrations"><span aria-hidden="true">⤳</span>Integraciones</button>
+      </nav>
+      <div class="operator-sidebar-bottom">
+        <div class="sidebar-landscape" aria-hidden="true"><span></span></div>
+        <a href="/" class="operator-site-link">↗ Ver sitio público</a>
+        <button id="logout" class="operator-logout" type="button"><span aria-hidden="true">⇥</span>Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="operator-main">
+      <header class="operator-topbar">
+        <div class="operator-breadcrumb"><span>TRAVEL BEYOND</span><b>/</b><strong id="view-title">Resumen</strong></div>
+        <div class="operator-user">
+          <button id="refresh-dashboard" class="refresh-button" type="button" aria-label="Actualizar datos">↻ <span>Actualizar</span></button>
+          <span class="operator-avatar" aria-hidden="true">T</span>
+          <span id="operator-username">Operador</span>
+          <button id="logout-mobile" class="logout-mobile" type="button" aria-label="Cerrar sesión">⇥ <span>Cerrar sesión</span></button>
+        </div>
+      </header>
+
+      <div id="operator-message" class="operator-alert" role="status" aria-live="polite" hidden></div>
+
+      <section class="operator-view overview-view" data-view-panel="overview">
+        <div class="dashboard-welcome">
+          <div>
+            <p class="operator-eyebrow">PANEL DE CONTROL · CHILE Y SUDAMÉRICA</p>
+            <h1>Hola<span id="welcome-name"></span>, ¿qué viaje hacemos posible hoy?</h1>
+            <p>Un vistazo a las solicitudes, cotizaciones y operaciones de tu equipo.</p>
+          </div>
+          <div class="welcome-stamp" aria-hidden="true"><span>✦</span><small>TRAVEL<br>WELL</small></div>
+        </div>
+
+        <div class="operator-stats">
+          <article class="operator-stat stat-requests">
+            <span class="stat-icon" aria-hidden="true">✦</span>
+            <p>Por revisar</p>
+            <strong id="stat-pending">0</strong>
+            <small>requieren tu atención</small>
+          </article>
+          <article class="operator-stat stat-trips">
+            <span class="stat-icon" aria-hidden="true">⌁</span>
+            <p>Viajes gestionados</p>
+            <strong id="stat-total">0</strong>
+            <small>solicitudes recibidas</small>
+          </article>
+          <article class="operator-stat stat-approved">
+            <span class="stat-icon" aria-hidden="true">✓</span>
+            <p>Aprobados</p>
+            <strong id="stat-approved">0</strong>
+            <small>listos para avanzar</small>
+          </article>
+          <article class="operator-stat stat-rejected">
+            <span class="stat-icon" aria-hidden="true">↗</span>
+            <p>Sincronización pendiente</p>
+            <strong id="stat-sync">0</strong>
+            <small>eventos por revisar</small>
+          </article>
+        </div>
+
+        <div class="operator-overview-grid">
+          <section class="operator-widget">
+            <div class="widget-heading">
+              <div><p class="operator-eyebrow">LO MÁS RECIENTE</p><h2>Solicitudes por revisar</h2></div>
+              <button type="button" class="widget-link" data-view="pending">Ver solicitudes <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="recent-requests" class="recent-request-list"></div>
+          </section>
+          <section class="operator-widget integration-widget">
+            <div class="widget-heading">
+              <div><p class="operator-eyebrow">ESTADO DE OPERACIONES</p><h2>Integraciones</h2></div>
+              <button type="button" class="widget-link" data-view="integrations">Ver actividad <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="integration-overview"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="operator-view" data-view-panel="pending" hidden>
+        <div class="view-heading">
+          <div><p class="operator-eyebrow">CENTRO DE DECISIONES</p><h1>Nuevas solicitudes</h1><p>Revisa el itinerario, ajusta la tarifa y aprueba o rechaza cada cotización.</p></div>
+          <label class="operator-search">Buscar solicitudes<input id="pending-search" type="search" placeholder="Nombre, destino o correo"></label>
+        </div>
+        <div id="pending-quotes" class="quote-list"></div>
+      </section>
+
+      <section class="operator-view" data-view-panel="journeys" hidden>
+        <div class="view-heading">
+          <div><p class="operator-eyebrow">VISTA GENERAL</p><h1>Todos los viajes</h1><p>Consulta las solicitudes en curso y las cotizaciones ya procesadas.</p></div>
+          <label class="operator-search">Buscar viajes<input id="journey-search" type="search" placeholder="Nombre, destino o correo"></label>
+        </div>
+        <div id="all-journeys" class="journey-list"></div>
+      </section>
+
+      <section class="operator-view" data-view-panel="history" hidden>
+        <div class="view-heading">
+          <div><p class="operator-eyebrow">REGISTRO DE DECISIONES</p><h1>Historial de cotizaciones</h1><p>Revisa aprobaciones, rechazos y quién tomó cada decisión.</p></div>
+          <label class="operator-search">Buscar historial<input id="history-search" type="search" placeholder="Nombre, destino o correo"></label>
+        </div>
+        <div id="quote-history" class="quote-list"></div>
+      </section>
+
+      <section class="operator-view" data-view-panel="integrations" hidden>
+        <div class="view-heading">
+          <div><p class="operator-eyebrow">ACTIVIDAD DEL SISTEMA</p><h1>Integraciones</h1><p>Consulta el registro de sincronización con los servicios conectados.</p></div>
+          <span class="integration-status-pill"><i></i> Registro de eventos</span>
+        </div>
+        <div id="integration-message" class="operator-alert" role="status" aria-live="polite" hidden></div>
+        <div id="integration-events" class="integration-event-list"></div>
+      </section>
+    </main>
+  </div>
+
+<script>
+const loginPanel = document.getElementById("login-panel");
+const operatorDashboard = document.getElementById("operator-dashboard");
+const operatorMessage = document.getElementById("operator-message");
+const loginMessage = document.getElementById("login-message");
+const integrationMessage = document.getElementById("integration-message");
+const dashboardState = { pending: [], history: [], events: [], username: "" };
+const viewTitles = {
+  overview: "Resumen",
+  pending: "Nuevas solicitudes",
+  journeys: "Todos los viajes",
+  history: "Historial de cotizaciones",
+  integrations: "Integraciones"
+};
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+async function api(url, options = {}) {
+  let response;
+  try {
+    response = await fetch(url, { credentials: "same-origin", ...options });
+  } catch {
+    throw new Error("No se pudo conectar con el servidor. Verifica que el backend esté iniciado.");
+  }
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error("El servidor devolvió una respuesta inválida.");
+  }
+  if (!response.ok) {
+    const detail = Array.isArray(payload.detail)
+      ? payload.detail.map((item) => item.msg).join(" ")
+      : payload.detail;
+    const error = new Error(detail || "No se pudo completar la operación.");
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
+
+function setMessage(element, message, isError = false) {
+  element.textContent = message;
+  element.hidden = !message;
+  element.className = `operator-alert${isError ? " is-error" : ""}`;
+}
+
+function formatAmount(amount, currency) {
+  const formatted = Number(amount || 0).toLocaleString("es");
+  return `${escapeHtml(currency || "USD")} ${formatted}`;
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? escapeHtml(value) : escapeHtml(date.toLocaleString("es"));
+}
+
+function statusName(status) {
+  return ({
+    PENDING_HITL: "Pendiente",
+    APPROVED: "Aprobada",
+    REJECTED: "Rechazada",
+    succeeded: "Sincronizado",
+    failed: "Error",
+    pending: "Pendiente"
+  })[status] || status;
+}
+
+function quoteMatches(quote, query) {
+  if (!query) return true;
+  const searchable = [
+    quote.customer, quote.email, quote.destination, ...(quote.destinations || []),
+    quote.origin, quote.travel_period, quote.status
+  ].join(" ").toLocaleLowerCase("es");
+  return searchable.includes(query.toLocaleLowerCase("es"));
+}
+
+function renderJourney(quote) {
+  const destinations = Array.isArray(quote.destinations) && quote.destinations.length
+    ? quote.destinations.join(", ")
+    : quote.destination;
+  const isPending = quote.status === "PENDING_HITL";
+  const action = isPending
+    ? `<button type="button" class="journey-review-button" data-view="pending" data-quote-target="${escapeHtml(quote.quote_id)}">Revisar cotización <span aria-hidden="true">→</span></button>`
+    : `<button type="button" class="journey-review-button is-muted" data-view="history">Ver decisión <span aria-hidden="true">→</span></button>`;
+  return `
+    <article class="journey-row">
+      <span class="journey-row-icon" aria-hidden="true">⌁</span>
+      <div class="journey-row-main">
+        <div class="journey-row-title"><h3>${escapeHtml(quote.customer)}</h3><span class="status-badge status-${escapeHtml(quote.status.toLowerCase())}">${escapeHtml(statusName(quote.status))}</span></div>
+        <p>${escapeHtml(destinations)} <span>·</span> ${escapeHtml(quote.travel_period)} <span>·</span> ${escapeHtml(quote.travelers)} viajeros</p>
+        <small>${escapeHtml(quote.email)}</small>
+      </div>
+      <div class="journey-row-action">${action}</div>
+    </article>`;
+}
+
+function renderQuote(quote, historical = false) {
+  const breakdown = quote.breakdown || {};
+  const currency = breakdown.currency || "USD";
+  const destinations = Array.isArray(quote.destinations) && quote.destinations.length
+    ? quote.destinations.join(", ")
+    : quote.destination;
+  const motives = Array.isArray(quote.travel_motives) && quote.travel_motives.length
+    ? quote.travel_motives.join(", ")
+    : quote.style;
+  const tariffLines = (breakdown.destination_tariffs || []).map((tariff) => `
+    <p>${escapeHtml(tariff.destination)}: neta ${formatAmount(tariff.net_rate, currency)} /
+      pública ${formatAmount(tariff.public_rate, currency)} · ${escapeHtml(tariff.rate_unit || "—")}
+      · ${escapeHtml(tariff.rule_version || "—")}</p>`).join("");
+  const accommodation = quote.include_accommodation
+    ? `Sí — ${quote.accommodation_preferences || "sin preferencias indicadas"}`
+    : "No";
+  const decision = historical
+    ? `<div class="decision-details">
+         <p><strong>Estado:</strong> ${escapeHtml(statusName(quote.status))}</p>
+         <p><strong>Responsable:</strong> ${escapeHtml(quote.approved_by || quote.rejected_by || "—")}</p>
+         <p><strong>Fecha:</strong> ${formatDate(quote.approved_at || quote.rejected_at)}</p>
+         <p><strong>Motivo del rechazo:</strong> ${escapeHtml(quote.rejection_reason || "—")}</p>
+       </div>`
+    : "";
+  const pipedriveSync = quote.integration_sync_status === "pending"
+    ? `<p class="sync-state is-pending">Pipedrive pendiente
+       <button type="button" class="inline-action" data-action="retry-pipedrive"
+         data-request-id="${escapeHtml(quote.request_id)}">Reintentar</button></p>`
+    : `<p class="sync-state">Pipedrive: ${escapeHtml(quote.integration_sync_status || "—")}</p>`;
+  const actions = historical ? "" : `
+    <div class="quote-controls">
+      <form class="operator-form price-form" data-quote-id="${escapeHtml(quote.quote_id)}">
+        <label>Nuevo total (${escapeHtml(currency)})
+          <input name="total" type="number" min="0.01" step="0.01" value="${escapeHtml(quote.total)}" required>
+        </label>
+        <label>Motivo del ajuste
+          <input name="reason" minlength="3" maxlength="1000" placeholder="Ej. ajuste por temporada" required>
+        </label>
+        <button type="submit">Guardar precio</button>
+      </form>
+      <div class="quote-decision-actions">
+        <button type="button" data-action="approve" data-quote-id="${escapeHtml(quote.quote_id)}">Aprobar cotización</button>
+        <label>Motivo obligatorio del rechazo
+          <input data-rejection-reason="${escapeHtml(quote.quote_id)}" maxlength="1000" placeholder="Indica por qué se rechaza" required>
+        </label>
+        <button type="button" class="reject-button" data-action="reject" data-quote-id="${escapeHtml(quote.quote_id)}">Rechazar</button>
+      </div>
+    </div>`;
+  const demo = quote.is_demo
+    ? '<p class="demo-warning">Tarifa DEMO: no usar para ventas reales.</p>'
+    : "";
+  return `
+    <article class="quote-card" data-quote-id="${escapeHtml(quote.quote_id)}">
+      <div class="quote-card-main">
+        <div class="quote-card-heading">
+          <div><span class="quote-overline">SOLICITUD #${escapeHtml(quote.request_id)}</span><h2>${escapeHtml(quote.customer)}</h2></div>
+          <span class="status-badge status-${escapeHtml(quote.status.toLowerCase())}">${escapeHtml(statusName(quote.status))}</span>
+        </div>
+        <a class="quote-email" href="mailto:${escapeHtml(quote.email)}">${escapeHtml(quote.email)}</a>
+        <div class="quote-trip-summary">
+          <p><span>DESTINO</span><strong>${escapeHtml(destinations)}</strong></p>
+          <p><span>FECHAS</span><strong>${escapeHtml(quote.travel_period)}</strong></p>
+          <p><span>DURACIÓN</span><strong>${escapeHtml(quote.duration_days)} días</strong></p>
+          <p><span>VIAJEROS</span><strong>${escapeHtml(quote.travelers)} personas</strong></p>
+        </div>
+        <div class="quote-extra-details">
+          <p><strong>Intereses:</strong> ${escapeHtml(motives || "—")}</p>
+          <p><strong>Origen:</strong> ${escapeHtml(quote.origin || "—")} · <strong>Alojamiento:</strong> ${escapeHtml(accommodation)}</p>
+          ${pipedriveSync}
+        </div>
+        <details class="quote-breakdown">
+          <summary>Ver desglose completo de tarifa</summary>
+          <div class="breakdown-grid">
+            <p>Tarifa neta<strong>${formatAmount(breakdown.net_amount, currency)}</strong></p>
+            <p>Tarifa pública<strong>${formatAmount(breakdown.public_amount, currency)}</strong></p>
+            <p>Margen<strong>${formatAmount(breakdown.margin, currency)}</strong></p>
+            <p>Impuestos<strong>${formatAmount(breakdown.taxes, currency)}</strong></p>
+            <p>Temporada<strong>${escapeHtml(breakdown.season || "—")}</strong></p>
+            <p>Versión de regla<strong>${escapeHtml(breakdown.rule_version || "legacy")}</strong></p>
+          </div>
+          ${tariffLines}
+          <p class="breakdown-total">Total de la cotización <strong>${formatAmount(quote.total, currency)}</strong></p>
+        </details>
+        ${demo}
+        ${decision}
+      </div>
+      ${actions}
+    </article>`;
+}
+
+function renderEvent(event) {
+  const failed = event.status === "failed";
+  return `
+    <article class="integration-event">
+      <span class="event-icon ${failed ? "is-error" : ""}" aria-hidden="true">${failed ? "!" : "↗"}</span>
+      <div class="event-main">
+        <div class="event-title"><h3>${escapeHtml(event.provider)} · ${escapeHtml(event.event_type)}</h3>
+          <span class="status-badge ${failed ? "status-rejected" : "status-approved"}">${escapeHtml(statusName(event.status))}</span></div>
+        <p>${escapeHtml(event.message || "Sin detalle adicional.")}</p>
+        <small>${formatDate(event.created_at)} · Solicitud #${escapeHtml(event.request_id || "—")} · Trato ${escapeHtml(event.external_id || "—")}</small>
+      </div>
+    </article>`;
+}
+
+function renderDashboard() {
+  const total = dashboardState.pending.length + dashboardState.history.length;
+  const approved = dashboardState.history.filter((quote) => quote.status === "APPROVED").length;
+  const rejected = dashboardState.history.filter((quote) => quote.status === "REJECTED").length;
+  const syncPending = dashboardState.events.filter((event) => event.status !== "succeeded").length;
+  document.getElementById("stat-pending").textContent = dashboardState.pending.length;
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("stat-approved").textContent = approved;
+  document.getElementById("stat-sync").textContent = syncPending;
+  document.getElementById("pending-nav-count").textContent = dashboardState.pending.length;
+
+  const recent = dashboardState.pending.slice(0, 4);
+  document.getElementById("recent-requests").innerHTML = recent.length
+    ? recent.map(renderJourney).join("")
+    : '<div class="operator-empty"><span aria-hidden="true">✦</span><p>Todo al día. No hay solicitudes pendientes.</p></div>';
+  document.getElementById("integration-overview").innerHTML = dashboardState.events.length
+    ? dashboardState.events.slice(0, 3).map((event) => `
+      <div class="integration-mini-row"><span class="mini-status ${event.status === "failed" ? "is-error" : ""}"></span>
+        <div><strong>${escapeHtml(event.provider)} · ${escapeHtml(event.event_type)}</strong><small>${escapeHtml(statusName(event.status))} · ${formatDate(event.created_at)}</small></div>
+      </div>`).join("")
+    : '<div class="operator-empty compact"><p>No hay eventos recientes registrados.</p></div>';
+
+  renderPending();
+  renderHistory();
+  renderJourneys();
+  renderEvents();
+}
+
+function renderPending() {
+  const query = document.getElementById("pending-search").value.trim();
+  const quotes = dashboardState.pending.filter((quote) => quoteMatches(quote, query));
+  document.getElementById("pending-quotes").innerHTML = quotes.length
+    ? quotes.map((quote) => renderQuote(quote)).join("")
+    : '<div class="operator-empty"><span aria-hidden="true">✦</span><p>No hay solicitudes pendientes que coincidan con tu búsqueda.</p></div>';
+}
+
+function renderHistory() {
+  const query = document.getElementById("history-search").value.trim();
+  const quotes = dashboardState.history.filter((quote) => quoteMatches(quote, query));
+  document.getElementById("quote-history").innerHTML = quotes.length
+    ? quotes.map((quote) => renderQuote(quote, true)).join("")
+    : '<div class="operator-empty"><span aria-hidden="true">◷</span><p>Aún no hay decisiones registradas.</p></div>';
+}
+
+function renderJourneys() {
+  const query = document.getElementById("journey-search").value.trim();
+  const quotes = [...dashboardState.pending, ...dashboardState.history]
+    .filter((quote) => quoteMatches(quote, query));
+  document.getElementById("all-journeys").innerHTML = quotes.length
+    ? quotes.map(renderJourney).join("")
+    : '<div class="operator-empty"><span aria-hidden="true">⌁</span><p>No hay viajes que coincidan con tu búsqueda.</p></div>';
+}
+
+function renderEvents() {
+  document.getElementById("integration-events").innerHTML = dashboardState.events.length
+    ? dashboardState.events.map(renderEvent).join("")
+    : '<div class="operator-empty"><span aria-hidden="true">↗</span><p>No hay eventos de integración registrados.</p></div>';
+}
+
+function showLogin() {
+  loginPanel.hidden = false;
+  operatorDashboard.hidden = true;
+  dashboardState.username = "";
+}
+
+function showOperator(username) {
+  dashboardState.username = username || "";
+  document.getElementById("operator-username").textContent = dashboardState.username || "Operador";
+  document.getElementById("welcome-name").textContent = dashboardState.username ? `, ${dashboardState.username}` : "";
+  loginPanel.hidden = true;
+  operatorDashboard.hidden = false;
+  navigateTo("overview");
+  loadDashboard();
+}
+
+function navigateTo(view) {
+  const selectedView = viewTitles[view] ? view : "overview";
+  document.querySelectorAll("[data-view-panel]").forEach((panel) => {
+    panel.hidden = panel.dataset.viewPanel !== selectedView;
+  });
+  document.querySelectorAll(".operator-nav-item").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.view === selectedView);
+    if (button.dataset.view === selectedView) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  document.getElementById("view-title").textContent = viewTitles[selectedView];
+}
+
+async function loadDashboard() {
+  setMessage(operatorMessage, "");
+  try {
+    const [pending, history] = await Promise.all([
+      api("/api/operator/quotes"),
+      api("/api/operator/quotes/history")
+    ]);
+    dashboardState.pending = pending;
+    dashboardState.history = history;
+    try {
+      dashboardState.events = await api("/api/operator/integration-events?limit=100");
+      setMessage(integrationMessage, "");
+    } catch (error) {
+      dashboardState.events = [];
+      setMessage(integrationMessage, error.message, true);
+    }
+    renderDashboard();
+  } catch (error) {
+    if (error.status === 401) {
+      showLogin();
+      setMessage(loginMessage, "Tu sesión terminó. Vuelve a iniciar sesión.", true);
+      return;
+    }
+    setMessage(operatorMessage, error.message, true);
+  }
+}
+
+document.getElementById("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const loginForm = event.currentTarget;
+  const formData = new FormData(loginForm);
+  try {
+    const result = await api("/api/operator/auth/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        username: formData.get("username"),
+        password: formData.get("password")
+      })
+    });
+    loginForm.reset();
+    setMessage(loginMessage, "");
+    showOperator(result.username);
+  } catch (error) {
+    setMessage(loginMessage, error.message, true);
+  }
+});
+
+async function logoutOperator() {
+  try {
+    await api("/api/operator/auth/logout", {method: "POST"});
+    showLogin();
+    setMessage(loginMessage, "Sesión cerrada.");
+  } catch (error) {
+    setMessage(operatorMessage, error.message, true);
+  }
+}
+
+document.getElementById("logout").addEventListener("click", logoutOperator);
+document.getElementById("logout-mobile").addEventListener("click", logoutOperator);
+
+document.getElementById("refresh-dashboard").addEventListener("click", loadDashboard);
+document.getElementById("pending-search").addEventListener("input", renderPending);
+document.getElementById("journey-search").addEventListener("input", renderJourneys);
+document.getElementById("history-search").addEventListener("input", renderHistory);
+
+operatorDashboard.addEventListener("submit", async (event) => {
+  const form = event.target.closest(".price-form");
+  if (!form) return;
+  event.preventDefault();
+  const formData = new FormData(form);
+  try {
+    await api(`/api/operator/quotes/${form.dataset.quoteId}/price`, {
+      method: "PATCH",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        total: Number(formData.get("total")),
+        reason: formData.get("reason")
+      })
+    });
+    setMessage(operatorMessage, "Precio actualizado y cambio registrado.");
+    await loadDashboard();
+  } catch (error) {
+    setMessage(operatorMessage, error.message, true);
+  }
+});
+
+operatorDashboard.addEventListener("click", async (event) => {
+  const viewButton = event.target.closest("[data-view]");
+  if (viewButton) {
+    navigateTo(viewButton.dataset.view);
+    if (viewButton.dataset.quoteTarget) {
+      const target = document.querySelector(`.quote-card[data-quote-id="${CSS.escape(viewButton.dataset.quoteTarget)}"]`);
+      target?.scrollIntoView({behavior: "smooth", block: "start"});
+    }
+    return;
+  }
+
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  if (button.dataset.action === "retry-pipedrive") {
+    try {
+      const result = await api(
+        `/api/operator/requests/${button.dataset.requestId}/pipedrive-retry`,
+        {method: "POST"}
+      );
+      setMessage(operatorMessage, result.synced
+        ? "Pipedrive sincronizado correctamente."
+        : "La sincronización sigue pendiente. Puedes volver a intentarlo.");
+      await loadDashboard();
+    } catch (error) {
+      setMessage(operatorMessage, error.message, true);
+    }
+    return;
+  }
+
+  const quoteId = button.dataset.quoteId;
+  const approved = button.dataset.action === "approve";
+  const reasonInput = document.querySelector(`[data-rejection-reason="${CSS.escape(quoteId)}"]`);
+  const rejectionReason = approved ? null : reasonInput.value.trim();
+  if (!approved && !rejectionReason) {
+    reasonInput.reportValidity();
+    return;
+  }
+  try {
+    const result = await api(`/api/operator/quotes/${quoteId}/approval`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({approved, rejection_reason: rejectionReason})
+    });
+    setMessage(operatorMessage, `${result.message} Sincronización Pipedrive: ${result.pipedrive_sync}.`);
+    await loadDashboard();
+  } catch (error) {
+    setMessage(operatorMessage, error.message, true);
+  }
+});
+
+api("/api/operator/auth/me")
+  .then((session) => showOperator(session.username))
+  .catch((error) => {
+    showLogin();
+    if (error.status !== 401) setMessage(loginMessage, error.message, true);
+  });
+</script>
+</body>
+</html>
