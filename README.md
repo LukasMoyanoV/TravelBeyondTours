@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Travel Beyond Tours
 
 Prototipo web para catálogo de tours, solicitudes de viaje y aprobación humana
@@ -103,3 +104,7 @@ ser revisados por el responsable legal antes de recopilar datos reales.
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+=======
+# TravelBeyondTours
+agencia de viajes - Proyecto de Integracion
+>>>>>>> origin/main
