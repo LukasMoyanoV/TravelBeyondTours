@@ -671,6 +671,34 @@ class ProjectWorkflowTests(unittest.TestCase):
             request.id,
         )
 
+    def test_journey_accepts_extended_field_lengths(self):
+        response = self.client.post(
+            "/api/journey",
+            json={
+                "first_name": "A" * 100,
+                "last_name": "B" * 100,
+                "email": "compatibility@example.com",
+                "origin": "C" * 150,
+                "destinations": ["D" * 100, "E" * 100],
+                "travel_motives": ["F" * 60, "G" * 60],
+                "travel_period": "Verano 2027",
+                "duration_days": 5,
+                "travelers": 2,
+                "language": "es",
+                "consent": True,
+            },
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+
+        request = self.db.query(TravelRequest).filter_by(
+            id=response.json()["request_id"]
+        ).one()
+        self.assertEqual(request.status, "PENDING_MANUAL_QUOTE")
+        self.assertEqual(request.destination, f"{'D' * 100}, {'E' * 100}")
+        self.assertEqual(request.travel_style, f"{'F' * 60}, {'G' * 60}")
+        self.assertEqual(len(request.customer.name), 201)
+        self.assertEqual(request.customer.country, "C" * 150)
+
 
 
 if __name__ == "__main__":

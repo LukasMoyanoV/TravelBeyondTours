@@ -38,12 +38,12 @@ def _clean_plain_text(value: str) -> str:
 
 
 class JourneyRequest(BaseModel):
-    name: Optional[str] = Field(default=None, max_length=150)
+    name: Optional[str] = Field(default=None, max_length=201)
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
     email: EmailStr
     origin: str = Field(default="", max_length=150)
-    country: str = Field(default="", max_length=100)
+    country: str = Field(default="", max_length=150)
     language: str = Field(default="en", min_length=2, max_length=20)
     destinations: list[str] = Field(default_factory=list, min_length=1, max_length=8)
     destination: str = Field(default="", max_length=500)

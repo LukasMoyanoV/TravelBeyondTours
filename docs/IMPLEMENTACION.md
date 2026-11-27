@@ -51,3 +51,25 @@ columnas.
 
 El catálogo y los precios de ejemplo se cargan manualmente con
 `python -m backend.seed_demo_data`; el arranque normal no inserta datos.
+
+## Transición de SQLite a PostgreSQL
+
+Durante la etapa de estabilización del sistema se realizó una auditoría
+comparativa de las bases de datos SQLite y PostgreSQL, verificando la integridad
+de los registros, las relaciones mediante claves foráneas y la correspondencia
+de las estructuras de almacenamiento.
+
+La comparación identificó 26 registros idénticos, 36 identificadores con
+diferencias de contenido y 15 registros exclusivos de PostgreSQL.
+
+Debido a que los datos históricos de SQLite fueron generados exclusivamente
+con fines de desarrollo y pruebas, se determinó que no era necesario realizar
+una transferencia de registros entre ambos motores.
+
+PostgreSQL se establece como motor principal de persistencia, utilizando
+SQLAlchemy para la comunicación con la base de datos y Alembic para el control
+de versiones del esquema.
+
+SQLite se mantiene como alternativa para pruebas automatizadas y respaldo
+histórico del desarrollo, evitando la duplicación de registros y posibles
+conflictos de integridad referencial.

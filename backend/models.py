@@ -53,12 +53,12 @@ class Customer(Base):
     __tablename__ = "customers"
 
     id = Column(Integer, primary_key=True)
-    name = Column(String(150), nullable=False)
+    name = Column(String(201), nullable=False)
     first_name = Column(String(100), nullable=False, default="")
     last_name = Column(String(100), nullable=False, default="")
-    email = Column(String(200), nullable=False)
+    email = Column(String(254), nullable=False)
     origin = Column(String(150), nullable=False, default="")
-    country = Column(String(100), default="")
+    country = Column(String(150), default="")
     language = Column(String(20), default="en")
 
 
@@ -67,9 +67,9 @@ class TravelRequest(Base):
 
     id = Column(Integer, primary_key=True)
     customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False)
-    destination = Column(String(150), nullable=False)
+    destination = Column(String(500), nullable=False)
     destinations = Column(JSON, nullable=False, default=list)
-    travel_style = Column(String(100), nullable=False)
+    travel_style = Column(String(500), nullable=False)
     travel_motives = Column(JSON, nullable=False, default=list)
     start_date = Column(String(30), nullable=False)
     travel_period = Column(String(160), nullable=False, default="Fecha histórica")
