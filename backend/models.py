@@ -2,20 +2,18 @@ from datetime import datetime
 
 from sqlalchemy import (
     Boolean,
-    Column,
     CheckConstraint,
+    Column,
     Date,
     DateTime,
-    Float,
-    ForeignKey,
-    Integer,
-    JSON,
-    String,
-    Text,
-    UniqueConstraint,
     ForeignKey,
     Index,
     Integer,
+    JSON,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
 
@@ -30,7 +28,7 @@ class Tour(Base):
     destination = Column(String(150), nullable=False)
     category = Column(String(100), nullable=False)
     description = Column(Text, default="")
-    base_price = Column(Float, nullable=False)
+    base_price = Column(Numeric(14, 2), nullable=False)
     duration_days = Column(Integer, default=1)
     image_url = Column(String(500), default="")
 
@@ -132,9 +130,9 @@ class TariffCard(Base):
     travel_style = Column(String(100), nullable=False, default="*")
     season_name = Column(String(100), nullable=False)
     rate_unit = Column(String(40), nullable=False, default="traveler_day")
-    net_rate = Column(Float, nullable=False)
-    public_rate = Column(Float, nullable=False)
-    tax_rate = Column(Float, nullable=False)
+    net_rate = Column(Numeric(14, 2), nullable=False)
+    public_rate = Column(Numeric(14, 2), nullable=False)
+    tax_rate = Column(Numeric(9, 6), nullable=False)
     currency = Column(String(3), nullable=False, default="USD")
     valid_from = Column(Date, nullable=True)
     valid_until = Column(Date, nullable=True)
@@ -150,10 +148,10 @@ class Quote(Base):
     id = Column(Integer, primary_key=True)
     request_id = Column(Integer, ForeignKey("travel_requests.id"), nullable=False)
     tariff_id = Column(Integer, ForeignKey("tariff_cards.id"), nullable=True)
-    base_cost = Column(Float, nullable=False)
-    taxes = Column(Float, nullable=False)
-    margin = Column(Float, nullable=False)
-    total = Column(Float, nullable=False)
+    base_cost = Column(Numeric(14, 2), nullable=False)
+    taxes = Column(Numeric(14, 2), nullable=False)
+    margin = Column(Numeric(14, 2), nullable=False)
+    total = Column(Numeric(14, 2), nullable=False)
     breakdown = Column(JSON, nullable=False, default=dict)
     rule_version = Column(String(40), nullable=False, default="legacy")
     is_demo = Column(Boolean, nullable=False, default=True)
@@ -176,8 +174,8 @@ class QuoteAdjustment(Base):
     id = Column(Integer, primary_key=True)
     quote_id = Column(Integer, ForeignKey("quotes.id"), nullable=False)
     changed_by = Column(String(150), nullable=False)
-    previous_total = Column(Float, nullable=False)
-    new_total = Column(Float, nullable=False)
+    previous_total = Column(Numeric(14, 2), nullable=False)
+    new_total = Column(Numeric(14, 2), nullable=False)
     reason = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -198,7 +196,7 @@ class Payment(Base):
 
     id = Column(Integer, primary_key=True)
     quote_id = Column(Integer, ForeignKey("quotes.id"), nullable=False)
-    amount = Column(Float, nullable=False)
+    amount = Column(Numeric(14, 2), nullable=False)
     status = Column(String(50), default="PENDING")
     provider = Column(String(50), default="DEMO")
     external_transaction_id = Column(String(200), nullable=True)

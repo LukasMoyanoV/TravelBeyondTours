@@ -2,9 +2,11 @@ import os
 import tempfile
 import unittest
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 from urllib import response
+from pydantic import ValidationError
 
 _database_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _database_file.close()
@@ -22,9 +24,18 @@ from fastapi.testclient import TestClient
 from backend.database import Base, SessionLocal, engine
 from backend.main import app
 from backend.integrations import sync_journey_to_pipedrive, sync_quote_status_to_pipedrive
-from backend.models import Customer, Quote, TariffCard, Tour, TourInquiry, TravelRequest
+from backend.money import money
+from backend.models import (
+    Customer,
+    Payment,
+    Quote,
+    TariffCard,
+    Tour,
+    TourInquiry,
+    TravelRequest,
+)
 from backend.seed_demo_data import seed_demo_data
-from backend.schemas import JourneyRequest
+from backend.schemas import JourneyRequest, PaymentRequest, QuotePriceUpdate
 from backend.services import NoTariffAvailable, calculate_quote
 
 
@@ -280,7 +291,7 @@ class ProjectWorkflowTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 201, response.text)
-        
+
         payload = response.json()
 
         self.assertIn("request_id", payload)
@@ -288,7 +299,7 @@ class ProjectWorkflowTests(unittest.TestCase):
         self.assertNotIn("quote_id", payload)
         self.assertNotIn("breakdown", payload)
         self.assertNotIn("total", payload)
-        
+
         self.assertNotIn("pipedrive_sync", payload)
         request = self.db.query(TravelRequest).one()
         self.assertEqual(request.destinations, ["Patagonia", "Santiago"])
@@ -310,49 +321,91 @@ class ProjectWorkflowTests(unittest.TestCase):
         response = self.client.get("/api/operator/quotes")
         self.assertEqual(response.status_code, 401)
 
+
     def test_price_adjustment_is_audited_and_payment_is_single_and_gated(self):
         quote_id = self._create_quote()
-        self.assertEqual(
-            self.client.post(
-                "/api/payments",
-                json={"quote_id": quote_id, "amount": 100},
-            ).status_code,
-            409,
+
+        # 1. Impedir pagos sin autenticación.
+        unauthorized = self.client.post(
+            "/api/operator/payments",
+            json={"quote_id": quote_id, "amount": 100},
         )
+        self.assertEqual(
+            unauthorized.status_code, 401, unauthorized.text
+        )
+
+        # 2. Autenticar al operador.
         self._login()
 
+        # 3. Impedir pagos de cotizaciones pendientes.
+        pending = self.client.post(
+            "/api/operator/payments",
+            json={"quote_id": quote_id, "amount": 100},
+        )
+        self.assertEqual(
+            pending.status_code, 409, pending.text
+        )
+
+        # 4. Ajustar el precio.
         adjustment = self.client.patch(
             f"/api/operator/quotes/{quote_id}/price",
-            json={"total": 2500, "reason": "Ajuste por temporada"},
+            json={
+                "total": "2500.00",
+                "reason": "Ajuste por temporada",
+            },
         )
-        self.assertEqual(adjustment.status_code, 200, adjustment.text)
+        self.assertEqual(
+            adjustment.status_code, 200, adjustment.text
+        )
+        self.assertEqual(adjustment.json()["total"], "2500.00")
 
+        # 5. Aprobar la cotización.
         approved = self.client.post(
             f"/api/operator/quotes/{quote_id}/approval",
             json={"approved": True},
         )
-        self.assertEqual(approved.status_code, 200, approved.text)
+        self.assertEqual(
+            approved.status_code, 200, approved.text
+        )
+        self.assertEqual(approved.json()["total"], "2500.00")
+
         quote = self.db.query(Quote).filter_by(id=quote_id).one()
+
         self.assertEqual(quote.approved_by, "test-operator")
         self.assertIsNotNone(quote.approved_at)
-        self.assertEqual(quote.pipedrive_deal_id, None)
+        self.assertIsNone(quote.pipedrive_deal_id)
 
+        # 6. Impedir montos superiores al total aprobado.
         over_limit = self.client.post(
-            "/api/payments",
+            "/api/operator/payments",
             json={"quote_id": quote_id, "amount": 999999},
         )
-        self.assertEqual(over_limit.status_code, 422)
+        self.assertEqual(
+            over_limit.status_code, 422, over_limit.text
+        )
 
+        # 7. Registrar un pago DEMO válido.
         paid = self.client.post(
-            "/api/payments",
-            json={"quote_id": quote_id, "amount": 1000},
+            "/api/operator/payments",
+            json={"quote_id": quote_id, "amount": "1000.00"},
         )
-        self.assertEqual(paid.status_code, 201, paid.text)
+        self.assertEqual(
+            paid.status_code, 201, paid.text
+        )
+        self.assertEqual(
+            self.db.query(Payment).one().amount,
+            Decimal("1000.00"),
+        )
+
+        # 8. Impedir pagos duplicados.
         duplicate = self.client.post(
-            "/api/payments",
+            "/api/operator/payments",
             json={"quote_id": quote_id, "amount": 1000},
         )
-        self.assertEqual(duplicate.status_code, 409)
+        self.assertEqual(
+            duplicate.status_code, 409, duplicate.text
+        )
+
 
     def test_pipedrive_person_deal_label_and_approval_sync(self):
         os.environ["PIPEDRIVE_API_TOKEN"] = "server-only-token"
@@ -455,6 +508,7 @@ class ProjectWorkflowTests(unittest.TestCase):
         history = self.client.get("/api/operator/quotes/history")
         self.assertEqual(history.status_code, 200)
         self.assertEqual(history.json()[0]["status"], "REJECTED")
+        self.assertEqual(history.json()[0]["total"], "2200.00")
 
     def test_tariff_snapshot_uses_database_rule_and_season(self):
         quote = calculate_quote(
@@ -464,9 +518,9 @@ class ProjectWorkflowTests(unittest.TestCase):
             destination="Patagonia",
             travel_period="Verano 2027",
         )
-        self.assertEqual(quote["breakdown"]["net_amount"], 1600)
-        self.assertEqual(quote["breakdown"]["margin"], 400)
-        self.assertEqual(quote["breakdown"]["taxes"], 200)
+        self.assertEqual(quote["breakdown"]["net_amount"], "1600.00")
+        self.assertEqual(quote["breakdown"]["margin"], "400.00")
+        self.assertEqual(quote["breakdown"]["taxes"], "200.00")
         self.assertEqual(quote["rule_version"], "test-1")
 
         with self.assertRaises(NoTariffAvailable):
@@ -477,6 +531,44 @@ class ProjectWorkflowTests(unittest.TestCase):
                 destination="Atacama",
                 travel_period="Verano 2027",
             )
+
+    def test_money_decimal_precision(self):
+        self.assertEqual(money(Decimal("0.1") + Decimal("0.2")), Decimal("0.30"))
+        self.assertEqual(money("10.005"), Decimal("10.01"))
+        self.assertEqual(money("10.004"), Decimal("10.00"))
+        for invalid_amount in ("-1.00", "10.001", "1234567890123.00", "NaN", "Infinity"):
+            with self.subTest(amount=invalid_amount):
+                with self.assertRaises(ValidationError):
+                    QuotePriceUpdate.model_validate(
+                        {"total": invalid_amount, "reason": "Ajuste autorizado"}
+                    )
+                with self.assertRaises(ValidationError):
+                    PaymentRequest.model_validate(
+                        {"quote_id": 1, "amount": invalid_amount}
+                    )
+
+    def test_quote_uses_decimal_rounding(self):
+        self.tariff.net_rate = Decimal("8.00")
+        self.tariff.public_rate = Decimal("10.05")
+        self.tariff.tax_rate = Decimal("0.10")
+        self.db.commit()
+        self.db.expire_all()
+        self.assertEqual(self.tariff.net_rate, Decimal("8.00"))
+        self.assertEqual(self.tariff.public_rate, Decimal("10.05"))
+        self.assertEqual(self.tariff.tax_rate, Decimal("0.100000"))
+
+        quote = calculate_quote(
+            self.db,
+            travelers=1,
+            style="Luxury",
+            destination="Patagonia",
+            travel_period="Verano 2027",
+        )
+        self.assertEqual(quote["taxes"], Decimal("1.01"))
+        self.assertEqual(quote["total"], Decimal("11.06"))
+        self.assertEqual(quote["breakdown"]["tax_rate"], "0.100000")
+        self.assertEqual(quote["breakdown"]["taxes"], "1.01")
+        self.assertEqual(quote["breakdown"]["total"], "11.06")
 
     def test_demo_seed_contains_only_south_american_destinations_and_demo_rates(self):
         seed_demo_data()
@@ -504,7 +596,7 @@ class ProjectWorkflowTests(unittest.TestCase):
                 consent=True,
             )
 
-    
+
     def test_journey_without_tariff_is_preserved(self):
         self.tariff.active = False
         self.db.commit()

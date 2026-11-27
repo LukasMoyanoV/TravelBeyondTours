@@ -401,7 +401,7 @@ if (form) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
-      
+
       result.innerHTML = `
         <div class="success" role="status">
           <h3>${escapeHtml(text("requestSuccess"))}</h3>

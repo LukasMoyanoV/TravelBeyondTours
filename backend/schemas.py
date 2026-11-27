@@ -1,5 +1,6 @@
 import re
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
@@ -194,7 +195,12 @@ class ApprovalRequest(BaseModel):
 
 
 class QuotePriceUpdate(BaseModel):
-    total: float = Field(gt=0)
+    total: Decimal = Field(
+        gt=0,
+        max_digits=14,
+        decimal_places=2,
+        allow_inf_nan=False,
+    )
     reason: str = Field(min_length=3, max_length=1000)
 
     @field_validator("reason")
@@ -210,4 +216,9 @@ class OperatorLogin(BaseModel):
 
 class PaymentRequest(BaseModel):
     quote_id: int = Field(gt=0)
-    amount: float = Field(gt=0)
+    amount: Decimal = Field(
+        gt=0,
+        max_digits=14,
+        decimal_places=2,
+        allow_inf_nan=False,
+    )

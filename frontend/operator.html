@@ -723,7 +723,7 @@ operatorDashboard.addEventListener("submit", async (event) => {
       method: "PATCH",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        total: Number(formData.get("total")),
+        total: formData.get("total"),
         reason: formData.get("reason")
       })
     });

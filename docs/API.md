@@ -10,7 +10,6 @@ Documentación interactiva: `/docs`.
 - `GET /api/tours`
 - `GET /api/tours/{tour_id}`
 - `POST /api/journey`
-- `POST /api/payments` — modo DEMO; exige cotización aprobada y pago único.
 
 ### Crear una solicitud
 
@@ -90,17 +89,19 @@ Rechazar:
 Ajustar precio:
 
 ```json
-{"total": 2500, "reason": "Ajuste autorizado por temporada"}
+{"total": "2500.00", "reason": "Ajuste autorizado por temporada"}
 ```
 
 ## Pagos
 
-`POST /api/payments`
+Requiere autenticación del operador.
+`POST /api/operator/payments`
 
 ```json
-{"quote_id": 1, "amount": 500}
+{"quote_id": 1, "amount": "500.00"}
 ```
 
 Devuelve conflicto si la cotización no está aprobada o ya tiene un pago, y
 rechaza montos mayores al total. El proveedor actual es DEMO; no se realiza un
-cobro real.
+cobro real. Los importes monetarios se reciben y devuelven como cadenas
+decimales para evitar perder precisión en el transporte JSON.

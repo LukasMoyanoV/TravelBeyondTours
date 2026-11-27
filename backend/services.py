@@ -1,9 +1,11 @@
 import re
 from datetime import datetime
+from decimal import ROUND_HALF_UP
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from .money import RATE_PRECISION, decimal_json, money, to_decimal
 from .models import TariffCard
 
 
@@ -101,24 +103,27 @@ def calculate_quote(
         )
 
     daily_net_rate = sum(
-        tariff.net_rate
+        to_decimal(tariff.net_rate)
         if tariff.rate_unit == "traveler_day"
-        else tariff.net_rate / duration_days
+        else to_decimal(tariff.net_rate) / duration_days
         for tariff in tariffs
     ) / len(tariffs)
     daily_public_rate = sum(
-        tariff.public_rate
+        to_decimal(tariff.public_rate)
         if tariff.rate_unit == "traveler_day"
-        else tariff.public_rate / duration_days
+        else to_decimal(tariff.public_rate) / duration_days
         for tariff in tariffs
     ) / len(tariffs)
     trip_units = travelers * duration_days
-    net_amount = round(daily_net_rate * trip_units, 2)
-    public_amount = round(daily_public_rate * trip_units, 2)
-    margin = round(public_amount - net_amount, 2)
-    tax_rate = sum(tariff.tax_rate for tariff in tariffs) / len(tariffs)
-    taxes = round(public_amount * tax_rate, 2)
-    total = round(public_amount + taxes, 2)
+    net_amount = money(daily_net_rate * trip_units)
+    public_amount = money(daily_public_rate * trip_units)
+    margin = money(public_amount - net_amount)
+    tax_rate = sum(
+        to_decimal(tariff.tax_rate)
+        for tariff in tariffs
+    ) / len(tariffs)
+    taxes = money(public_amount * tax_rate)
+    total = money(public_amount + taxes)
     rule_versions = sorted({tariff.rule_version for tariff in tariffs})
     rule_version = ",".join(rule_versions)
 
@@ -127,15 +132,17 @@ def calculate_quote(
         "travelers": travelers,
         "duration_days": duration_days,
         "destinations": selected_destinations,
-        "destination_allocation": "Duration is split evenly across selected destinations.",
+        "destination_allocation": (
+            "Duration is split evenly across selected destinations."
+        ),
         "destination_tariffs": [
             {
                 "destination": tariff.destination,
                 "tariff_id": tariff.id,
                 "season": tariff.season_name,
                 "rate_unit": tariff.rate_unit,
-                "net_rate": tariff.net_rate,
-                "public_rate": tariff.public_rate,
+                "net_rate": to_decimal(tariff.net_rate),
+                "public_rate": to_decimal(tariff.public_rate),
                 "rule_version": tariff.rule_version,
                 "is_demo": tariff.is_demo,
             }
@@ -143,13 +150,18 @@ def calculate_quote(
         ],
         "travel_motives": selected_styles,
         "travel_period": travel_period,
-        "season": ", ".join(sorted({tariff.season_name for tariff in tariffs})),
-        "net_rate_per_traveler_day": round(daily_net_rate, 2),
-        "public_rate_per_traveler_day": round(daily_public_rate, 2),
+        "season": ", ".join(
+            sorted({tariff.season_name for tariff in tariffs})
+        ),
+        "net_rate_per_traveler_day": money(daily_net_rate),
+        "public_rate_per_traveler_day": money(daily_public_rate),
         "net_amount": net_amount,
         "public_amount": public_amount,
         "margin": margin,
-        "tax_rate": tax_rate,
+        "tax_rate": tax_rate.quantize(
+            RATE_PRECISION,
+            rounding=ROUND_HALF_UP,
+        ),
         "taxes": taxes,
         "total": total,
         "rule_version": rule_version,
@@ -164,7 +176,7 @@ def calculate_quote(
         "taxes": taxes,
         "margin": margin,
         "total": total,
-        "breakdown": breakdown,
+        "breakdown": decimal_json(breakdown),
         "rule_version": rule_version,
         "is_demo": any(tariff.is_demo for tariff in tariffs),
     }

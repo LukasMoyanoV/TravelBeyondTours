@@ -39,5 +39,15 @@ tarifa pública, impuestos, moneda, versión y bandera DEMO. Cada `quotes` guard
 un desglose propio para conservar el cálculo que se usó, aunque las tarifas
 cambien más adelante.
 
+Las tarifas, cotizaciones, ajustes, pagos y precios del catálogo usan
+`NUMERIC(14, 2)`; la tasa de impuesto usa `NUMERIC(9, 6)`. El cálculo convierte
+estos valores a `Decimal` y redondea los montos a dos decimales antes de
+guardarlos. En PostgreSQL, aplica los cambios de esquema con
+`alembic upgrade head`.
+SQLite usa afinidad dinámica y no garantiza precisión decimal fija a nivel de
+motor; SQLAlchemy convierte las tarifas a `Decimal` para el cálculo. En una
+base SQLite existente, `create_all` no cambia la declaración física de las
+columnas.
+
 El catálogo y los precios de ejemplo se cargan manualmente con
 `python -m backend.seed_demo_data`; el arranque normal no inserta datos.

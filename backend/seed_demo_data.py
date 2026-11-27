@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 from sqlalchemy import func
 
 from .database import SessionLocal
+from .money import money
 from .models import Itinerary, TariffCard, Tour
 
 
@@ -101,7 +104,9 @@ def seed_demo_data() -> None:
                 .first()
             )
             net_rate = _DEMO_NET_RATES[item["destination"]]
-            public_rate = round(net_rate * 1.25, 2)
+            public_rate = money(
+                Decimal(str(net_rate)) * Decimal("1.25")
+            )
             if not tour:
                 tour = Tour(base_price=public_rate, **item)
                 db.add(tour)
@@ -145,9 +150,11 @@ def seed_demo_data() -> None:
                 .first()
             )
             tariff_values = {
-                "net_rate": net_rate,
-                "public_rate": round(net_rate * 1.25, 2),
-                "tax_rate": 0.19,
+                "net_rate": Decimal(str(net_rate)),
+                "public_rate": money(
+                    Decimal(str(net_rate)) * Decimal("1.25")
+                ),
+                "tax_rate": Decimal("0.19"),
                 "currency": "USD",
                 "rule_version": "demo-1",
                 "rate_unit": "traveler_day",

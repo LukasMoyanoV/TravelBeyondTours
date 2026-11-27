@@ -1,4 +1,5 @@
 import os
+from decimal import Decimal
 from typing import Optional
 
 import httpx
@@ -66,7 +67,7 @@ class PipedriveClient:
             ),
             "person_id": person_id,
             "label_ids": [int(self.source_label_id)],
-            "value": quote.total,
+            "value": float(quote.total),
             "currency": quote.breakdown.get("currency", "USD"),
         }
         new_stage_id = os.getenv("PIPEDRIVE_NEW_STAGE_ID")
@@ -80,13 +81,13 @@ class PipedriveClient:
         self,
         deal_id: int,
         quote_status: str,
-        total: float,
+        total: Decimal,
     ) -> None:
 
         if quote_status == "PENDING_HITL":
             payload = {
                 "status": "open",
-                "value": total,
+                "value": float(total),
             }
 
             stage_id = os.getenv("PIPEDRIVE_NEW_STAGE_ID")
@@ -94,7 +95,7 @@ class PipedriveClient:
         elif quote_status == "APPROVED":
             payload = {
                 "status": "open",
-                "value": total,
+                "value": float(total),
             }
 
             stage_id = os.getenv("PIPEDRIVE_APPROVED_STAGE_ID")
@@ -102,7 +103,7 @@ class PipedriveClient:
         elif quote_status == "REJECTED":
             payload = {
                 "status": "lost",
-                "value": total,
+                "value": float(total),
             }
 
             stage_id = None

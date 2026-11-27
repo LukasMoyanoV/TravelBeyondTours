@@ -29,6 +29,7 @@ from .integrations import (
     whatsapp_status,
 )
 from .migrations import migrate_database
+from .money import decimal_json, money
 from .models import (
     Customer,
     IntegrationEvent,
@@ -105,7 +106,7 @@ def _quote_dict(quote: Quote):
         "customer": quote.request.customer.name,
         "email": quote.request.customer.email,
         "origin": quote.request.customer.origin,
-        "total": quote.total,
+        "total": decimal_json(quote.total),
         "breakdown": quote.breakdown,
         "is_demo": quote.is_demo,
         "status": quote.status,
@@ -133,7 +134,7 @@ def _tour_price(db: Session, tour: Tour):
     if not tariff:
         return {"base_price": None, "price_is_demo": None}
     return {
-        "base_price": tariff.public_rate,
+        "base_price": decimal_json(tariff.public_rate),
         "price_is_demo": tariff.is_demo,
         "currency": tariff.currency,
     }
@@ -477,15 +478,19 @@ def update_quote_price(
     if quote.status != "PENDING_HITL":
         raise HTTPException(409, "Solo se puede editar una cotización pendiente.")
 
-    previous_total = quote.total
-    quote.total = round(data.total, 2)
-    quote.breakdown = {
-        **(quote.breakdown or {}),
-        "previous_total": previous_total,
-        "operator_adjustment": round(data.total - previous_total, 2),
-        "adjustment_reason": data.reason,
-        "total": quote.total,
-    }
+    previous_total = money(quote.total)
+    quote.total = money(data.total)
+    quote.breakdown = decimal_json(
+        {
+            **(quote.breakdown or {}),
+            "previous_total": previous_total,
+            "operator_adjustment": money(
+                quote.total - previous_total
+            ),
+            "adjustment_reason": data.reason,
+            "total": quote.total,
+        }
+    )
     db.add(
         QuoteAdjustment(
             quote_id=quote.id,
@@ -501,7 +506,7 @@ def update_quote_price(
 
     return {
         "quote_id": quote.id,
-        "total": quote.total,
+        "total": decimal_json(quote.total),
         "breakdown": quote.breakdown,
         "pipedrive_sync": (
             "synced" if synced else "pending_retry"
@@ -543,7 +548,7 @@ def process_quote(
         "message": "Cotización aprobada." if data.approved else "Cotización rechazada.",
         "quote_id": quote.id,
         "status": quote.status,
-        "total": quote.total,
+        "total": decimal_json(quote.total),
         "pipedrive_sync": "synced" if synced else "pending_retry",
     }
 
@@ -618,8 +623,12 @@ def integration_events(
     ]
 
 
-@app.post("/api/payments", status_code=201)
-def create_payment(data: PaymentRequest, db: Session = Depends(get_db)):
+@app.post("/api/operator/payments", status_code=201)
+def create_payment(
+    data: PaymentRequest,
+    db: Session = Depends(get_db),
+    username: str = Depends(require_operator),
+):
     quote = db.query(Quote).filter(Quote.id == data.quote_id).first()
     if not quote:
         raise HTTPException(404, "Cotización no encontrada.")
@@ -635,7 +644,7 @@ def create_payment(data: PaymentRequest, db: Session = Depends(get_db)):
 
     payment = Payment(
         quote_id=quote.id,
-        amount=round(data.amount, 2),
+        amount=money(data.amount),
         status="PENDING",
         provider="DEMO",
     )
@@ -646,7 +655,10 @@ def create_payment(data: PaymentRequest, db: Session = Depends(get_db)):
             event_type="payment_prepared",
             status="succeeded",
             quote_id=quote.id,
-            message="Pago registrado en modo DEMO; no se cobró dinero.",
+            message=(
+    f"Pago DEMO registrado por {username}. "
+    "No se realizó ningún cobro."
+),
         )
     )
     try:
