@@ -176,10 +176,18 @@ const operatorDashboard = document.getElementById("operator-dashboard");
 const operatorMessage = document.getElementById("operator-message");
 const loginMessage = document.getElementById("login-message");
 const integrationMessage = document.getElementById("integration-message");
-const dashboardState = { pending: [], history: [], inquiries: [], events: [], username: "" };
+const dashboardState = {
+  pending: [],
+  manual: [],
+  history: [],
+  inquiries: [],
+  events: [],
+  username: ""
+};
 const viewTitles = {
   overview: "Resumen",
   pending: "Nuevas solicitudes",
+  manual: "Solicitudes manuales",
   journeys: "Todos los viajes",
   inquiries: "Consultas de tours",
   history: "Historial de cotizaciones",
@@ -395,15 +403,19 @@ function renderTourInquiry(inquiry) {
 }
 
 function renderDashboard() {
-  const total = dashboardState.pending.length + dashboardState.history.length;
+  const pendingTotal =
+    dashboardState.pending.length +
+    dashboardState.manual.length;
+  const total =
+    pendingTotal + dashboardState.history.length;
   const approved = dashboardState.history.filter((quote) => quote.status === "APPROVED").length;
   const rejected = dashboardState.history.filter((quote) => quote.status === "REJECTED").length;
   const syncPending = dashboardState.events.filter((event) => event.status !== "succeeded").length;
-  document.getElementById("stat-pending").textContent = dashboardState.pending.length;
+  document.getElementById("stat-pending").textContent = pendingTotal;
   document.getElementById("stat-total").textContent = total;
   document.getElementById("stat-approved").textContent = approved;
   document.getElementById("stat-sync").textContent = syncPending;
-  document.getElementById("pending-nav-count").textContent = dashboardState.pending.length;
+  document.getElementById("pending-nav-count").textContent = pendingTotal;
   document.getElementById("tour-inquiry-nav-count").textContent = dashboardState.inquiries.length;
 
   const recent = dashboardState.pending.slice(0, 4);
@@ -424,12 +436,101 @@ function renderDashboard() {
   renderEvents();
 }
 
+function renderManualRequest(request) {
+  return `
+    <article class="tour-inquiry-card">
+      <div class="tour-inquiry-card-heading">
+        <div>
+          <span class="quote-overline">
+            Solicitud #${escapeHtml(request.request_id)}
+          </span>
+
+          <h2>${escapeHtml(request.customer)}</h2>
+        </div>
+
+        <span class="status-badge">
+          Requiere cotización manual
+        </span>
+      </div>
+
+      <p>
+        <strong>Destino:</strong>
+        ${escapeHtml(request.destination)}
+      </p>
+
+      <p>
+        <strong>Período:</strong>
+        ${escapeHtml(request.travel_period)}
+      </p>
+
+      <p>
+        <strong>Viajeros:</strong>
+        ${escapeHtml(request.travelers)}
+      </p>
+
+      <p>
+        <strong>Duración:</strong>
+        ${escapeHtml(request.duration_days)} días
+      </p>
+
+      <p>
+        <strong>Motivos:</strong>
+        ${escapeHtml((request.travel_motives || []).join(", "))}
+      </p>
+
+      <p>
+        <strong>Alojamiento:</strong>
+        ${request.include_accommodation ? "Sí" : "No"}
+        ${escapeHtml(request.accommodation_preferences)}
+      </p>
+
+      <p>
+        <strong>Requisitos especiales:</strong>
+        ${escapeHtml(request.special_requirements || "Sin requisitos")}
+      </p>
+
+      <p>
+        <strong>Idioma:</strong>
+        ${escapeHtml(request.language)}
+      </p>
+
+      <a class="quote-email"
+         href="mailto:${escapeHtml(request.email)}">
+        ${escapeHtml(request.email)}
+      </a>
+
+      <p class="demo-warning">
+        No existe una tarifa compatible con esta solicitud.
+        Se requiere revisión manual.
+      </p>
+    </article>
+  `;
+}
+
+
 function renderPending() {
-  const query = document.getElementById("pending-search").value.trim();
-  const quotes = dashboardState.pending.filter((quote) => quoteMatches(quote, query));
-  document.getElementById("pending-quotes").innerHTML = quotes.length
-    ? quotes.map((quote) => renderQuote(quote)).join("")
-    : '<div class="operator-empty"><span aria-hidden="true">✦</span><p>No hay solicitudes pendientes que coincidan con tu búsqueda.</p></div>';
+  const query = document
+    .getElementById("pending-search")
+    .value.trim();
+
+  const quotes = dashboardState.pending.filter(
+    quote => quoteMatches(quote, query)
+  );
+
+  const manual = dashboardState.manual.filter(
+    request => quoteMatches(request, query)
+  );
+
+  const cards = [
+    ...manual.map(renderManualRequest),
+    ...quotes.map(quote => renderQuote(quote))
+  ];
+
+  document.getElementById("pending-quotes").innerHTML =
+    cards.length
+      ? cards.join("")
+      : '<div class="operator-empty">' +
+        '<p>No hay solicitudes pendientes.</p></div>';
 }
 
 function renderHistory() {
@@ -441,12 +542,29 @@ function renderHistory() {
 }
 
 function renderJourneys() {
-  const query = document.getElementById("journey-search").value.trim();
-  const quotes = [...dashboardState.pending, ...dashboardState.history]
-    .filter((quote) => quoteMatches(quote, query));
-  document.getElementById("all-journeys").innerHTML = quotes.length
-    ? quotes.map(renderJourney).join("")
-    : '<div class="operator-empty"><span aria-hidden="true">⌁</span><p>No hay viajes que coincidan con tu búsqueda.</p></div>';
+  const query = document
+    .getElementById("journey-search")
+    .value.trim();
+
+  const quotes = [
+    ...dashboardState.pending,
+    ...dashboardState.history
+  ].filter(quote => quoteMatches(quote, query));
+
+  const manual = dashboardState.manual.filter(
+    request => quoteMatches(request, query)
+  );
+
+  const cards = [
+    ...manual.map(renderManualRequest),
+    ...quotes.map(renderJourney)
+  ];
+
+  document.getElementById("all-journeys").innerHTML =
+    cards.length
+      ? cards.join("")
+      : '<div class="operator-empty">' +
+        '<p>No hay viajes registrados.</p></div>';
 }
 
 function renderTourInquiries() {
@@ -500,11 +618,15 @@ function navigateTo(view) {
 async function loadDashboard() {
   setMessage(operatorMessage, "");
   try {
-    const [pending, history, inquiries] = await Promise.all([
-      api("/api/operator/quotes"),
-      api("/api/operator/quotes/history"),
-      api("/api/operator/tour-inquiries")
-    ]);
+    const [pending, history, inquiries, manual] =
+      await Promise.all([
+        api("/api/operator/quotes"),
+        api("/api/operator/quotes/history"),
+        api("/api/operator/tour-inquiries"),
+        api("/api/operator/requests/manual")
+      ]);
+
+    dashboardState.manual = manual;
     dashboardState.pending = pending;
     dashboardState.history = history;
     dashboardState.inquiries = inquiries;

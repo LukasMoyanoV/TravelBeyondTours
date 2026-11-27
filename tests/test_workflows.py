@@ -274,6 +274,16 @@ class ProjectWorkflowTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 201, response.text)
+        
+        payload = response.json()
+
+        self.assertIn("request_id", payload)
+        self.assertNotIn("quote", payload)
+        self.assertNotIn("quote_id", payload)
+        self.assertNotIn("breakdown", payload)
+        self.assertNotIn("total", payload)
+        
+        self.assertNotIn("pipedrive_sync", payload)
         request = self.db.query(TravelRequest).one()
         self.assertEqual(request.destinations, ["Patagonia", "Santiago"])
         self.assertEqual(request.travel_motives, ["Photography", "Nature"])
@@ -445,6 +455,82 @@ class ProjectWorkflowTests(unittest.TestCase):
                 travelers=2,
                 consent=True,
             )
+
+    
+    def test_journey_without_tariff_is_preserved(self):
+        self.tariff.active = False
+        self.db.commit()
+
+        future_date = (
+            date.today() + timedelta(days=30)
+        ).isoformat()
+
+        response = self.client.post(
+            "/api/journey",
+            json={
+                "first_name": "Test",
+                "last_name": "Customer",
+                "email": "test@example.com",
+                "destinations": ["Patagonia"],
+                "travel_motives": ["Luxury"],
+                "travel_period": future_date,
+                "duration_days": 5,
+                "travelers": 2,
+                "consent": True,
+            },
+        )
+
+        self.assertEqual(
+            response.status_code, 201, response.text
+        )
+
+        payload = response.json()
+
+        self.assertEqual(
+            payload["status"],
+            "PENDING_MANUAL_QUOTE",
+        )
+
+        self.assertNotIn("quote", payload)
+
+        request = self.db.query(TravelRequest).one()
+
+        self.assertEqual(
+            request.status,
+            "PENDING_MANUAL_QUOTE",
+        )
+
+        self.assertEqual(
+            self.db.query(Customer).count(), 1
+        )
+
+        self.assertEqual(
+            self.db.query(Quote).count(), 0
+        )
+
+        unauthorized = self.client.get(
+            "/api/operator/requests/manual"
+        )
+
+        self.assertEqual(
+            unauthorized.status_code, 401
+        )
+
+        self._login()
+
+        authorized = self.client.get(
+            "/api/operator/requests/manual"
+        )
+
+        self.assertEqual(
+            authorized.status_code, 200
+        )
+
+        self.assertEqual(
+            authorized.json()[0]["request_id"],
+            request.id,
+        )
+
 
 
 if __name__ == "__main__":

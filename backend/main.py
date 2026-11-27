@@ -223,8 +223,8 @@ def create_journey(data: JourneyRequest, db: Session = Depends(get_db)):
             motives=data.travel_motives,
             include_accommodation=data.include_accommodation,
         )
-    except NoTariffAvailable as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except NoTariffAvailable:
+        values = None
 
     customer = Customer(
         name=f"{data.first_name} {data.last_name}".strip(),
@@ -257,23 +257,34 @@ def create_journey(data: JourneyRequest, db: Session = Depends(get_db)):
         consent_version=os.getenv(
             "PRIVACY_NOTICE_VERSION", "provisional-2026-11"
         ),
-        status="QUOTE_PENDING_HITL",
+        
+        status=(
+            "QUOTE_PENDING_HITL"
+            if values is not None
+            else "PENDING_MANUAL_QUOTE"
+        ),
         integration_sync_status="pending",
     )
     db.add(request)
     db.flush()
 
-    quote = Quote(
-        request_id=request.id,
-        **values,
-        status="PENDING_HITL",
-    )
-    db.add(quote)
+   
+    quote = None
+
+    if values is not None:
+        quote = Quote(
+            request_id=request.id,
+            **values,
+            status="PENDING_HITL",
+        )
+        db.add(quote)
+
     db.commit()
     db.refresh(request)
-    db.refresh(quote)
 
-    sync_journey_to_pipedrive(db, request, quote)
+    if quote is not None:
+        db.refresh(quote)
+        sync_journey_to_pipedrive(db, request, quote)
 
     return {
         "message": (
@@ -286,6 +297,7 @@ def create_journey(data: JourneyRequest, db: Session = Depends(get_db)):
         "request_id": request.id,
         "status": request.status,
     }
+
 
 
 
@@ -598,6 +610,8 @@ def create_payment(data: PaymentRequest, db: Session = Depends(get_db)):
         "external_transaction_id": payment.external_transaction_id,
         "message": "Pago preparado en modo DEMO. No se realizó ningún cobro.",
     }
+
+
 
 
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
