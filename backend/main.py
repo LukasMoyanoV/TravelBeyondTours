@@ -496,7 +496,17 @@ def update_quote_price(
         )
     )
     db.commit()
-    return {"quote_id": quote.id, "total": quote.total, "breakdown": quote.breakdown}
+
+    synced = sync_quote_status_to_pipedrive(db, quote)
+
+    return {
+        "quote_id": quote.id,
+        "total": quote.total,
+        "breakdown": quote.breakdown,
+        "pipedrive_sync": (
+            "synced" if synced else "pending_retry"
+        ),
+    }
 
 
 @app.post("/api/operator/quotes/{quote_id}/approval")
@@ -528,7 +538,7 @@ def process_quote(
         quote.rejection_reason = data.rejection_reason
     db.commit()
 
-    synced = sync_quote_status_to_pipedrive(db, quote, data.approved)
+    synced = sync_quote_status_to_pipedrive(db, quote)
     return {
         "message": "Cotización aprobada." if data.approved else "Cotización rechazada.",
         "quote_id": quote.id,
@@ -544,32 +554,39 @@ def retry_pipedrive_sync(
     db: Session = Depends(get_db),
     _: str = Depends(require_operator),
 ):
-    request = db.query(TravelRequest).filter(TravelRequest.id == request_id).first()
-    if not request:
-        raise HTTPException(404, "Solicitud no encontrada.")
-    quote = db.query(Quote).filter(Quote.request_id == request_id).first()
-    if not quote:
-        raise HTTPException(409, "La solicitud aún no tiene cotización.")
 
-    if quote.pipedrive_deal_id is None:
-        synced = sync_journey_to_pipedrive(db, request, quote)
-        if synced and quote.status != "PENDING_HITL":
-            synced = sync_quote_status_to_pipedrive(
-                db,
-                quote,
-                approved=quote.status == "APPROVED",
-            )
-    else:
-        synced = sync_quote_status_to_pipedrive(
-            db,
-            quote,
-            approved=quote.status == "APPROVED",
+    request = (
+        db.query(TravelRequest)
+        .filter(TravelRequest.id == request_id)
+        .first()
+    )
+
+    if not request:
+        raise HTTPException(
+            404,
+            "Solicitud no encontrada.",
         )
+
+    quote = (
+        db.query(Quote)
+        .filter(Quote.request_id == request_id)
+        .first()
+    )
+
+    if not quote:
+        raise HTTPException(
+            409,
+            "La solicitud aún no tiene cotización.",
+        )
+
+    synced = sync_quote_status_to_pipedrive(db, quote)
+
     return {
         "request_id": request.id,
         "status": request.integration_sync_status,
         "synced": synced,
     }
+
 
 
 @app.get("/api/operator/integration-events")

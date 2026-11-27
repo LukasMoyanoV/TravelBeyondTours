@@ -75,15 +75,51 @@ class PipedriveClient:
         result = self._request("POST", "/deals", deal)
         return int(result["id"])
 
-    def update_deal_status(self, deal_id: int, approved: bool) -> None:
-        if approved:
-            payload = {"status": "open"}
+    
+    def update_deal_status(
+        self,
+        deal_id: int,
+        quote_status: str,
+        total: float,
+    ) -> None:
+
+        if quote_status == "PENDING_HITL":
+            payload = {
+                "status": "open",
+                "value": total,
+            }
+
+            stage_id = os.getenv("PIPEDRIVE_NEW_STAGE_ID")
+
+        elif quote_status == "APPROVED":
+            payload = {
+                "status": "open",
+                "value": total,
+            }
+
             stage_id = os.getenv("PIPEDRIVE_APPROVED_STAGE_ID")
-            if stage_id:
-                payload["stage_id"] = int(stage_id)
+
+        elif quote_status == "REJECTED":
+            payload = {
+                "status": "lost",
+                "value": total,
+            }
+
+            stage_id = None
+
         else:
-            payload = {"status": "lost"}
-        self._request("PATCH", f"/deals/{deal_id}", payload)
+            raise PipedriveError(
+                f"Estado de cotización no compatible: {quote_status}"
+            )
+
+        if stage_id:
+            payload["stage_id"] = int(stage_id)
+
+        self._request(
+            "PATCH",
+            f"/deals/{deal_id}",
+            payload,
+        )
 
 
 def _record_event(
@@ -168,23 +204,35 @@ def sync_journey_to_pipedrive(
         return _set_sync_error(
             db, request, quote, "create_person_and_deal", PipedriveError(str(exc))
         )
-
-
+    
 def sync_quote_status_to_pipedrive(
     db: Session,
-    quote: Quote,
-    approved: bool,
-) -> bool:
+    quote: Quote,) -> bool:
+
     request = quote.request
+
     try:
         if quote.pipedrive_deal_id is None:
-            raise PipedriveError(
-                "La cotización no tiene un trato vinculado; sincronízalo antes."
+            synced = sync_journey_to_pipedrive(
+                db,
+                request,
+                quote,
             )
+
+            if not synced:
+                return False
+
         client = PipedriveClient()
-        client.update_deal_status(quote.pipedrive_deal_id, approved)
+
+        client.update_deal_status(
+            deal_id=quote.pipedrive_deal_id,
+            quote_status=quote.status,
+            total=quote.total,
+        )
+
         request.integration_sync_status = "synced"
         request.integration_sync_error = None
+
         _record_event(
             db,
             event_type="update_deal_status",
@@ -193,11 +241,24 @@ def sync_quote_status_to_pipedrive(
             quote=quote,
             external_id=str(quote.pipedrive_deal_id),
         )
+
         db.commit()
+
         return True
-    except (PipedriveError, KeyError, TypeError, ValueError) as exc:
+
+    except (
+        PipedriveError,
+        KeyError,
+        TypeError,
+        ValueError,
+    ) as exc:
+
         return _set_sync_error(
-            db, request, quote, "update_deal_status", PipedriveError(str(exc))
+            db,
+            request,
+            quote,
+            "update_deal_status",
+            PipedriveError(str(exc)),
         )
 
 

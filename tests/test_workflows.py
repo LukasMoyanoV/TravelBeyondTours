@@ -388,8 +388,50 @@ class ProjectWorkflowTests(unittest.TestCase):
             "backend.integrations.httpx.request",
             return_value=FakeResponse(41),
         ) as request:
-            self.assertTrue(sync_quote_status_to_pipedrive(self.db, quote, True))
+            self.assertTrue(sync_quote_status_to_pipedrive(self.db, quote))
         self.assertEqual(request.call_args.kwargs["json"]["status"], "open")
+
+        quote.status = "PENDING_HITL"
+        quote.total = 2500.0
+        self.db.commit()
+
+        with patch(
+            "backend.integrations.httpx.request",
+            return_value=FakeResponse(41),
+        ) as request:
+
+            self.assertTrue(
+                sync_quote_status_to_pipedrive(
+                    self.db,
+                    quote,
+                )
+            )
+
+        payload = request.call_args.kwargs["json"]
+
+        self.assertEqual(payload["status"], "open")
+        self.assertEqual(payload["value"], 2500.0)
+
+        quote.status = "REJECTED"
+        self.db.commit()
+
+        with patch(
+            "backend.integrations.httpx.request",
+            return_value=FakeResponse(41),
+        ) as request:
+
+            self.assertTrue(
+                sync_quote_status_to_pipedrive(
+                    self.db,
+                    quote,
+                )
+            )
+
+        self.assertEqual(
+            request.call_args.kwargs["json"]["status"],
+            "lost",
+        )
+
 
     def test_rejection_requires_a_reason_and_is_in_history(self):
         quote_id = self._create_quote()
