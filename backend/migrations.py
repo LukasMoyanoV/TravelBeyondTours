@@ -3,6 +3,11 @@ from sqlalchemy import inspect, text
 from .database import Base, engine
 from . import models as _models  # Register every mapped table before create_all.
 
+from pathlib import Path
+
+from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 
 _SQLITE_ADDITIONS = {
     "customers": {
@@ -45,9 +50,36 @@ _SQLITE_ADDITIONS = {
 
 
 def migrate_database() -> None:
+    if engine.dialect.name == "postgresql":
+        project_root = Path(__file__).resolve().parents[1]
+
+        config = Config(str(project_root / "alembic.ini"))
+        config.set_main_option(
+            "script_location",
+            str(project_root / "migrations"),
+        )
+
+        scripts = ScriptDirectory.from_config(config)
+
+        with engine.connect() as connection:
+            migration_context = MigrationContext.configure(connection)
+
+            current_heads = set(
+                migration_context.get_current_heads()
+            )
+            expected_heads = set(scripts.get_heads())
+
+        if not expected_heads or current_heads != expected_heads:
+            raise RuntimeError(
+                "La base PostgreSQL no está actualizada. "
+                "Ejecuta alembic upgrade head."
+            )
+
+        return
+
     if engine.dialect.name != "sqlite":
         raise RuntimeError(
-            "La migración automática actual solo admite SQLite."
+            "Motor de base de datos no compatible."
         )
     Base.metadata.create_all(bind=engine)
 

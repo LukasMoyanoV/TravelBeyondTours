@@ -13,6 +13,9 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    ForeignKey,
+    Index,
+    Integer,
 )
 from sqlalchemy.orm import relationship
 
@@ -186,6 +189,11 @@ class Payment(Base):
     __table_args__ = (
         UniqueConstraint("quote_id", name="uq_payments_quote_id"),
         CheckConstraint("amount > 0", name="ck_payment_positive_amount"),
+        Index(
+            "uq_payments_external_transaction_id",
+            "external_transaction_id",
+            unique=True,
+        ),
     )
 
     id = Column(Integer, primary_key=True)
