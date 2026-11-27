@@ -38,6 +38,7 @@ from .models import (
     QuoteAdjustment,
     TariffCard,
     Tour,
+    TourInquiry,
     TravelRequest,
 )
 from .schemas import (
@@ -46,6 +47,7 @@ from .schemas import (
     OperatorLogin,
     PaymentRequest,
     QuotePriceUpdate,
+    TourInquiryRequest,
 )
 from .services import NoTariffAvailable, calculate_quote
 
@@ -289,6 +291,33 @@ def create_journey(data: JourneyRequest, db: Session = Depends(get_db)):
     }
 
 
+@app.post("/api/tour-inquiries", status_code=201)
+def create_tour_inquiry(
+    data: TourInquiryRequest,
+    db: Session = Depends(get_db),
+):
+    inquiry = TourInquiry(
+        first_name=data.first_name,
+        last_name=data.last_name,
+        email=str(data.email),
+        tour_name=data.tour_name,
+        message=data.message,
+        language=data.language,
+        consent=data.consent,
+        consent_at=datetime.utcnow(),
+        consent_version=os.getenv(
+            "PRIVACY_NOTICE_VERSION", "provisional-2026-11"
+        ),
+    )
+    db.add(inquiry)
+    db.commit()
+    db.refresh(inquiry)
+    return {
+        "message": "Recibimos tu mensaje sobre el tour.",
+        "inquiry_id": inquiry.id,
+    }
+
+
 @app.post("/api/operator/auth/login")
 def operator_login(data: OperatorLogin, response: Response):
     if not credentials_configured():
@@ -360,6 +389,31 @@ def quote_history(
         .all()
     )
     return [_quote_dict(quote) for quote in quotes]
+
+
+@app.get("/api/operator/tour-inquiries")
+def tour_inquiries(
+    db: Session = Depends(get_db),
+    _: str = Depends(require_operator),
+):
+    inquiries = (
+        db.query(TourInquiry)
+        .order_by(TourInquiry.created_at.desc(), TourInquiry.id.desc())
+        .all()
+    )
+    return [
+        {
+            "id": inquiry.id,
+            "first_name": inquiry.first_name,
+            "last_name": inquiry.last_name,
+            "email": inquiry.email,
+            "tour_name": inquiry.tour_name,
+            "message": inquiry.message,
+            "language": inquiry.language,
+            "created_at": inquiry.created_at,
+        }
+        for inquiry in inquiries
+    ]
 
 
 @app.patch("/api/operator/quotes/{quote_id}/price")

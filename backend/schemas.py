@@ -142,6 +142,39 @@ class JourneyRequest(BaseModel):
         return value
 
 
+class TourInquiryRequest(BaseModel):
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    email: EmailStr
+    tour_name: str = Field(min_length=1, max_length=150)
+    message: str = Field(min_length=1, max_length=2000)
+    language: str = Field(default="en", min_length=2, max_length=20)
+    consent: bool
+
+    @field_validator("first_name", "last_name", "tour_name", "language")
+    @classmethod
+    def trim_fields(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Este campo no puede estar vacío.")
+        return cleaned
+
+    @field_validator("message")
+    @classmethod
+    def clean_message(cls, value: str) -> str:
+        cleaned = _clean_plain_text(value)
+        if not cleaned:
+            raise ValueError("El mensaje no puede estar vacío.")
+        return cleaned
+
+    @field_validator("consent")
+    @classmethod
+    def require_consent(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("Debes aceptar el tratamiento de datos para continuar.")
+        return value
+
+
 class ApprovalRequest(BaseModel):
     approved: bool
     rejection_reason: Optional[str] = Field(default=None, max_length=1000)

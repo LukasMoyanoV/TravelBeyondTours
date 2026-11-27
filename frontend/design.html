@@ -9,8 +9,8 @@
 <body class="design-page">
 <header class="design-header">
   <nav aria-label="Main navigation">
-    <a id="design-home-link" class="brand" href="/?lang=en#tours" data-i18n="backToDestinations">← Destinations</a>
-    <a href="/#tours" data-i18n="navTours">Private journeys</a>
+    <a id="design-home-link" class="brand" href="/?lang=en#destinations" data-i18n="backToDestinations">← Destinations</a>
+    <a href="/#signature-tours" data-i18n="navTours">Private journeys</a>
     <label class="language-label" for="language-picker" data-i18n="languageLabel">Language</label>
     <select id="language-picker" aria-label="Language">
       <option value="en">EN</option>
@@ -82,8 +82,16 @@
 
     <div class="step">
       <h3 data-i18n="stepTiming">2. When and for how long?</h3>
-      <label for="travel-period" data-i18n="travelPeriodLabel">When would you like to travel?</label>
-      <input id="travel-period" name="travel_period" type="text" data-i18n-placeholder="travelPeriodPlaceholder" placeholder="e.g. January 2027, summer 2027, or Jan 10–20, 2027" required minlength="3" maxlength="160">
+      <div class="field-row">
+        <div>
+          <label for="travel-start-date" data-i18n="travelStartDateLabel">Start date</label>
+          <input id="travel-start-date" type="date" required>
+        </div>
+        <div>
+          <label for="travel-end-date" data-i18n="travelEndDateLabel">End date</label>
+          <input id="travel-end-date" type="date" required>
+        </div>
+      </div>
       <div class="field-row">
         <div>
           <label for="duration-days" data-i18n="durationLabel">How many days?</label>
@@ -116,9 +124,35 @@
         <label class="choice"><input type="radio" name="include_accommodation" value="true" required><span data-i18n="yes">Yes</span></label>
         <label class="choice"><input type="radio" name="include_accommodation" value="false" required><span data-i18n="no">No</span></label>
       </div>
-      <label for="accommodation-preferences" data-i18n="accommodationPreferencesLabel">Accommodation preferences (optional)</label>
-      <textarea id="accommodation-preferences" name="accommodation_preferences" maxlength="500" data-i18n-placeholder="accommodationPreferencesPlaceholder" placeholder="For example: boutique hotels, twin rooms, or an eco-lodge"></textarea>
-      <p class="step-hint" data-i18n="accommodationNote">We will confirm accommodation availability and pricing with you.</p>
+      <div id="accommodation-options" hidden>
+        <h4 data-i18n="accommodationPartnersTitle">Stay with our trusted partners</h4>
+        <p class="step-hint" data-i18n="accommodationPartnersDescription">Select any partner hotel you'd like us to consider.</p>
+        <div class="hotel-choice-grid">
+          <label class="hotel-choice">
+            <input type="checkbox" name="hotel_options" value="Explore Hotel">
+            <span class="hotel-choice-image"><img src="/assets/explore-hotel.jpg" alt="Hotel Explora en Torres del Paine" data-i18n-alt="hotelExploreAlt"></span>
+            <span class="hotel-choice-copy"><strong>Explore Hotel</strong><small data-i18n="hotelExploreLocation">Torres del Paine · Patagonia</small></span>
+          </label>
+          <label class="hotel-choice">
+            <input type="checkbox" name="hotel_options" value="Casa Marín">
+            <span class="hotel-choice-image hotel-photo-pending"><span data-i18n="hotelPhotoPending">Property photo pending</span></span>
+            <span class="hotel-choice-copy"><strong>Casa Marín</strong><small data-i18n="hotelMarinLocation">Lo Abarca · San Antonio</small></span>
+          </label>
+          <label class="hotel-choice">
+            <input type="checkbox" name="hotel_options" value="The Singular">
+            <span class="hotel-choice-image"><img src="/assets/the-singular.jpg" alt="The Singular hotel entrance" data-i18n-alt="hotelSingularAlt"></span>
+            <span class="hotel-choice-copy"><strong>The Singular</strong><small data-i18n="hotelSingularLocation">Puerto Natales · Patagonia</small></span>
+          </label>
+          <label class="hotel-choice">
+            <input type="checkbox" name="hotel_options" value="Casa Real at Viña Santa Rita">
+            <span class="hotel-choice-image hotel-photo-pending"><span data-i18n="hotelPhotoPending">Property photo pending</span></span>
+            <span class="hotel-choice-copy"><strong>Casa Real at Viña Santa Rita</strong><small data-i18n="hotelCasaRealLocation">Alto Jahuel · Maipo Valley</small></span>
+          </label>
+        </div>
+        <label for="accommodation-preferences" data-i18n="accommodationPreferencesLabel">Other accommodation preferences (optional)</label>
+        <textarea id="accommodation-preferences" name="accommodation_preferences" maxlength="500" data-i18n-placeholder="accommodationPreferencesPlaceholder" placeholder="For example: twin rooms or an eco-lodge"></textarea>
+        <p class="step-hint" data-i18n="accommodationNote">We will confirm accommodation availability and pricing with you.</p>
+      </div>
     </div>
 
     <div class="step">

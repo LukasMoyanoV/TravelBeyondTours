@@ -77,7 +77,8 @@ def require_operator(request: Request) -> str:
         )
     token = request.cookies.get(SESSION_COOKIE, "")
     username = verify_session(token) if token else None
-    if not username:
+    configured_username = os.getenv("OPERATOR_USERNAME", "")
+    if not username or not hmac.compare_digest(username, configured_username):
         raise HTTPException(status_code=401, detail="Inicia sesión como operador.")
     return username
 

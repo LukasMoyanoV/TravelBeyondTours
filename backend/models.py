@@ -90,6 +90,23 @@ class TravelRequest(Base):
     customer = relationship("Customer")
 
 
+class TourInquiry(Base):
+    __tablename__ = "tour_inquiries"
+
+    id = Column(Integer, primary_key=True)
+    first_name = Column(String(100), nullable=False)
+    last_name = Column(String(100), nullable=False)
+    email = Column(String(254), nullable=False)
+    tour_name = Column(String(150), nullable=False)
+    message = Column(Text, nullable=False)
+    language = Column(String(20), nullable=False, default="en")
+    consent = Column(Boolean, nullable=False, default=False)
+    consent_at = Column(DateTime, nullable=True)
+    consent_version = Column(String(64), nullable=True)
+    status = Column(String(50), nullable=False, default="NEW")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class TariffCard(Base):
     __tablename__ = "tariff_cards"
     __table_args__ = (

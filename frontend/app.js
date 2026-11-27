@@ -8,6 +8,14 @@ const progressBar = document.querySelector(".progress");
 const result = document.getElementById("result");
 const languagePicker = document.getElementById("language-picker");
 const languageField = form?.elements.language;
+const tourInquiryDialog = document.getElementById("tour-inquiry-dialog");
+const tourInquiryForm = document.getElementById("tour-inquiry-form");
+const tourInquirySuccess = document.getElementById("tour-inquiry-success");
+const tourInquiryError = document.getElementById("tour-inquiry-error");
+const tourInquirySubmit = document.getElementById("tour-inquiry-submit");
+const accommodationOptions = document.getElementById("accommodation-options");
+const travelStartDate = document.getElementById("travel-start-date");
+const travelEndDate = document.getElementById("travel-end-date");
 const translations = window.travelTranslations;
 const destinations = [
   { value: "Santiago", key: "destinationSantiago", image: "assets/santiago.jpg" },
@@ -54,6 +62,11 @@ let current = 0;
 let currentLanguage = "en";
 let whatsappNumber = "";
 
+function localDateValue(date = new Date()) {
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 10);
+}
+
 function text(key) {
   return translations[currentLanguage]?.[key] || translations.en[key] || key;
 }
@@ -73,6 +86,7 @@ function applyLanguage(language) {
   languagePicker.value = currentLanguage;
   languagePicker.setAttribute("aria-label", text("languageLabel"));
   if (languageField) languageField.value = currentLanguage;
+  if (tourInquiryForm) tourInquiryForm.elements.language.value = currentLanguage;
   document.documentElement.lang = currentLanguage;
   if (form) document.title = `${text("designPageTitle")} — Travel Beyond Tours`;
 
@@ -83,6 +97,10 @@ function applyLanguage(language) {
   document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
     const translated = text(element.dataset.i18nAriaLabel);
     if (translated) element.setAttribute("aria-label", translated);
+  });
+  document.querySelectorAll("[data-i18n-alt]").forEach((element) => {
+    const translated = text(element.dataset.i18nAlt);
+    if (translated) element.setAttribute("alt", translated);
   });
   document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
     element.placeholder = text(element.dataset.i18nPlaceholder);
@@ -96,7 +114,7 @@ function applyLanguage(language) {
   });
   const designHomeLink = document.getElementById("design-home-link");
   if (designHomeLink) {
-    designHomeLink.href = `/?lang=${encodeURIComponent(currentLanguage)}#tours`;
+    designHomeLink.href = `/?lang=${encodeURIComponent(currentLanguage)}#destinations`;
   }
   document.querySelectorAll("[data-language-link]").forEach((link) => {
     const url = new URL(link.href, location.origin);
@@ -146,10 +164,6 @@ function renderSignatureTours() {
   const tourGrid = document.getElementById("signature-tour-grid");
   if (!tourGrid) return;
   tourGrid.innerHTML = signatureExperiences.map((experience) => {
-    const designUrl = new URLSearchParams({
-      destination: experience.destination,
-      lang: currentLanguage
-    });
     const imageStyle = ` style="background-image:linear-gradient(0deg,rgba(8,35,26,.86),rgba(8,35,26,.03)),url('/${escapeHtml(experience.image)}')"`
     return `
       <article class="signature-card"${imageStyle}>
@@ -161,9 +175,9 @@ function renderSignatureTours() {
             <span>${escapeHtml(text(experience.detailsKey))}</span>
             <span>${escapeHtml(text("priceOnRequest"))}</span>
           </div>
-          <a class="signature-link" href="/design.html?${escapeHtml(designUrl.toString())}">
+          <button class="signature-link" type="button" data-inquire-tour="${escapeHtml(text(experience.titleKey))}">
             ${escapeHtml(text("signatureExplore"))} <span aria-hidden="true">→</span>
-          </a>
+          </button>
         </div>
       </article>`;
   }).join("");
@@ -177,6 +191,21 @@ function syncDestinationChoices() {
   form.querySelectorAll(".choice").forEach((choice) => {
     const input = choice.querySelector('input[type="checkbox"], input[type="radio"]');
     choice.classList.toggle("selected", Boolean(input?.checked));
+  });
+}
+
+function syncAccommodationChoices() {
+  const selectedOption = form.querySelector('input[name="include_accommodation"]:checked');
+  const includeAccommodation = selectedOption?.value === "true";
+  accommodationOptions.hidden = !includeAccommodation;
+  if (!includeAccommodation) {
+    form.querySelectorAll('input[name="hotel_options"]').forEach((input) => {
+      input.checked = false;
+    });
+    form.elements.accommodation_preferences.value = "";
+  }
+  form.querySelectorAll(".hotel-choice").forEach((choice) => {
+    choice.classList.toggle("is-selected", Boolean(choice.querySelector("input")?.checked));
   });
 }
 
@@ -303,6 +332,16 @@ async function loadPublicConfig() {
 languagePicker.addEventListener("change", () => applyLanguage(languagePicker.value));
 
 if (form) {
+  const earliestTravelDate = localDateValue();
+  travelStartDate.min = earliestTravelDate;
+  travelEndDate.min = earliestTravelDate;
+  travelStartDate.addEventListener("change", () => {
+    travelEndDate.min = travelStartDate.value || earliestTravelDate;
+  });
+  form.addEventListener("reset", () => {
+    travelEndDate.min = earliestTravelDate;
+  });
+
   form.addEventListener("change", (event) => {
     if (event.target.name === "destinations" && event.target.checked) {
       const flexible = event.target.value === "I'm not sure yet";
@@ -314,6 +353,9 @@ if (form) {
     }
     if (event.target.name === "destinations" || event.target.name === "include_accommodation") {
       syncDestinationChoices();
+    }
+    if (event.target.name === "include_accommodation" || event.target.name === "hotel_options") {
+      syncAccommodationChoices();
     }
   });
 
@@ -336,9 +378,17 @@ if (form) {
     const data = Object.fromEntries(formData.entries());
     data.destinations = formData.getAll("destinations");
     data.travel_motives = formData.getAll("travel_motives");
+    data.travel_period = `${travelStartDate.value} to ${travelEndDate.value}`;
     data.travelers = Number(data.travelers);
     data.duration_days = Number(data.duration_days);
     data.include_accommodation = data.include_accommodation === "true";
+    data.accommodation_preferences = data.include_accommodation
+      ? [...formData.getAll("hotel_options"), formData.get("accommodation_preferences")]
+        .filter(Boolean)
+        .join("; ")
+        .slice(0, 500)
+      : "";
+    delete data.hotel_options;
     data.consent = data.consent === "true";
 
     send.disabled = true;
@@ -378,12 +428,80 @@ if (form) {
       languageField.value = currentLanguage;
       current = 0;
       syncDestinationChoices();
+      syncAccommodationChoices();
       updateStep();
     } catch (error) {
       showValidationMessage(error.message || text("requestError"));
     } finally {
       send.disabled = false;
       updateStep();
+    }
+  });
+  syncAccommodationChoices();
+}
+
+if (tourInquiryDialog && tourInquiryForm) {
+  const tourGrid = document.getElementById("signature-tour-grid");
+  const closeButton = document.getElementById("tour-inquiry-close");
+
+  tourGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-inquire-tour]");
+    if (!button) return;
+    const tourName = button.dataset.inquireTour;
+    tourInquiryForm.elements.tour_name.value = tourName;
+    tourInquiryForm.elements.language.value = currentLanguage;
+    document.getElementById("tour-inquiry-selected").textContent = tourName;
+    tourInquirySuccess.hidden = true;
+    tourInquiryForm.hidden = false;
+    tourInquiryError.hidden = true;
+    tourInquiryError.textContent = "";
+    tourInquiryDialog.showModal();
+    document.getElementById("tour-inquiry-first-name").focus();
+  });
+
+  closeButton.addEventListener("click", () => tourInquiryDialog.close());
+  tourInquiryDialog.addEventListener("click", (event) => {
+    if (event.target === tourInquiryDialog) tourInquiryDialog.close();
+  });
+  tourInquiryDialog.addEventListener("close", () => {
+    tourInquiryForm.reset();
+    tourInquiryForm.elements.language.value = currentLanguage;
+    tourInquiryForm.hidden = false;
+    tourInquirySuccess.hidden = true;
+    tourInquiryError.hidden = true;
+    tourInquiryError.textContent = "";
+    tourInquirySubmit.disabled = false;
+    tourInquirySubmit.textContent = text("tourInquirySend");
+  });
+
+  tourInquiryForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!tourInquiryForm.checkValidity()) {
+      tourInquiryForm.reportValidity();
+      return;
+    }
+
+    const formData = new FormData(tourInquiryForm);
+    const data = Object.fromEntries(formData.entries());
+    data.consent = formData.get("consent") === "true";
+    tourInquirySubmit.disabled = true;
+    tourInquirySubmit.textContent = text("tourInquirySending");
+    tourInquiryError.hidden = true;
+
+    try {
+      const payload = await requestJson("/api/tour-inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      tourInquiryForm.hidden = true;
+      tourInquirySuccess.textContent = `${text("tourInquirySent")} ${text("requestId")}: ${payload.inquiry_id}`;
+      tourInquirySuccess.hidden = false;
+    } catch (error) {
+      tourInquiryError.textContent = error.message || text("requestError");
+      tourInquiryError.hidden = false;
+      tourInquirySubmit.disabled = false;
+      tourInquirySubmit.textContent = text("tourInquirySend");
     }
   });
 }

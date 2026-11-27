@@ -21,7 +21,7 @@ from fastapi.testclient import TestClient
 from backend.database import Base, SessionLocal, engine
 from backend.main import app
 from backend.integrations import sync_journey_to_pipedrive, sync_quote_status_to_pipedrive
-from backend.models import Customer, Quote, TariffCard, Tour, TravelRequest
+from backend.models import Customer, Quote, TariffCard, Tour, TourInquiry, TravelRequest
 from backend.seed_demo_data import seed_demo_data
 from backend.schemas import JourneyRequest
 from backend.services import NoTariffAvailable, calculate_quote
@@ -112,6 +112,27 @@ class ProjectWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200, response.text)
 
+    def test_operator_username_change_invalidates_existing_session(self):
+        self._login()
+        os.environ["OPERATOR_USERNAME"] = "new-operator"
+        try:
+            session = self.client.get("/api/operator/auth/me")
+            self.assertEqual(session.status_code, 401)
+
+            old_login = self.client.post(
+                "/api/operator/auth/login",
+                json={"username": "test-operator", "password": "test-password"},
+            )
+            self.assertEqual(old_login.status_code, 401)
+
+            new_login = self.client.post(
+                "/api/operator/auth/login",
+                json={"username": "new-operator", "password": "test-password"},
+            )
+            self.assertEqual(new_login.status_code, 200, new_login.text)
+        finally:
+            os.environ["OPERATOR_USERNAME"] = "test-operator"
+
     def test_journey_requires_consent_and_valid_data(self):
         future_date = (date.today() + timedelta(days=30)).isoformat()
         response = self.client.post(
@@ -148,6 +169,59 @@ class ProjectWorkflowTests(unittest.TestCase):
             },
         )
         self.assertEqual(rejected.status_code, 422)
+
+    def test_tour_inquiries_are_saved_and_operator_protected(self):
+        response = self.client.post(
+            "/api/tour-inquiries",
+            json={
+                "first_name": "Ada",
+                "last_name": "Lovelace",
+                "email": "ada@example.com",
+                "tour_name": "Santiago Unveiled",
+                "message": "<script>alert(1)</script> I am interested.",
+                "language": "en",
+                "consent": True,
+            },
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        inquiry = self.db.query(TourInquiry).one()
+        self.assertIsNotNone(inquiry.consent_at)
+        self.assertNotIn("<script>", inquiry.message)
+
+        unauthorized = self.client.get("/api/operator/tour-inquiries")
+        self.assertEqual(unauthorized.status_code, 401)
+
+        self._login()
+        listed = self.client.get("/api/operator/tour-inquiries")
+        self.assertEqual(listed.status_code, 200, listed.text)
+        self.assertEqual(listed.json()[0]["tour_name"], "Santiago Unveiled")
+        self.assertEqual(listed.json()[0]["message"], "alert(1)  I am interested.")
+
+        rejected = self.client.post(
+            "/api/tour-inquiries",
+            json={
+                "first_name": "Ada",
+                "last_name": "Lovelace",
+                "email": "ada@example.com",
+                "tour_name": "Santiago Unveiled",
+                "message": "Please contact me.",
+                "consent": False,
+            },
+        )
+        self.assertEqual(rejected.status_code, 422)
+
+        blank_message = self.client.post(
+            "/api/tour-inquiries",
+            json={
+                "first_name": "Ada",
+                "last_name": "Lovelace",
+                "email": "ada@example.com",
+                "tour_name": "Santiago Unveiled",
+                "message": "   ",
+                "consent": True,
+            },
+        )
+        self.assertEqual(blank_message.status_code, 422)
 
     def test_journey_saves_multi_destination_preferences_and_duration(self):
         self.db.add(

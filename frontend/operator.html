@@ -48,6 +48,7 @@
         <button type="button" class="operator-nav-item is-active" data-view="overview"><span aria-hidden="true">⌂</span>Resumen</button>
         <button type="button" class="operator-nav-item" data-view="pending"><span aria-hidden="true">✦</span>Nuevas solicitudes<i id="pending-nav-count">0</i></button>
         <button type="button" class="operator-nav-item" data-view="journeys"><span aria-hidden="true">⌁</span>Todos los viajes</button>
+        <button type="button" class="operator-nav-item" data-view="inquiries"><span aria-hidden="true">✉</span>Consultas de tours<i id="tour-inquiry-nav-count">0</i></button>
         <button type="button" class="operator-nav-item" data-view="history"><span aria-hidden="true">◷</span>Historial</button>
         <button type="button" class="operator-nav-item" data-view="integrations"><span aria-hidden="true">⤳</span>Integraciones</button>
       </nav>
@@ -150,6 +151,14 @@
         <div id="quote-history" class="quote-list"></div>
       </section>
 
+      <section class="operator-view" data-view-panel="inquiries" hidden>
+        <div class="view-heading">
+          <div><p class="operator-eyebrow">TOURS PRIVADOS</p><h1>Consultas de tours</h1><p>Mensajes enviados desde las experiencias destacadas del sitio.</p></div>
+          <label class="operator-search">Buscar consultas<input id="tour-inquiry-search" type="search" placeholder="Nombre, tour o correo"></label>
+        </div>
+        <div id="tour-inquiry-list" class="tour-inquiry-list"></div>
+      </section>
+
       <section class="operator-view" data-view-panel="integrations" hidden>
         <div class="view-heading">
           <div><p class="operator-eyebrow">ACTIVIDAD DEL SISTEMA</p><h1>Integraciones</h1><p>Consulta el registro de sincronización con los servicios conectados.</p></div>
@@ -167,11 +176,12 @@ const operatorDashboard = document.getElementById("operator-dashboard");
 const operatorMessage = document.getElementById("operator-message");
 const loginMessage = document.getElementById("login-message");
 const integrationMessage = document.getElementById("integration-message");
-const dashboardState = { pending: [], history: [], events: [], username: "" };
+const dashboardState = { pending: [], history: [], inquiries: [], events: [], username: "" };
 const viewTitles = {
   overview: "Resumen",
   pending: "Nuevas solicitudes",
   journeys: "Todos los viajes",
+  inquiries: "Consultas de tours",
   history: "Historial de cotizaciones",
   integrations: "Integraciones"
 };
@@ -371,6 +381,19 @@ function renderEvent(event) {
     </article>`;
 }
 
+function renderTourInquiry(inquiry) {
+  const name = `${inquiry.first_name} ${inquiry.last_name}`;
+  return `
+    <article class="tour-inquiry-card">
+      <div class="tour-inquiry-card-heading">
+        <div><span class="quote-overline">${escapeHtml(inquiry.tour_name)}</span><h2>${escapeHtml(name)}</h2></div>
+        <time datetime="${escapeHtml(inquiry.created_at)}">${formatDate(inquiry.created_at)}</time>
+      </div>
+      <a class="quote-email" href="mailto:${escapeHtml(inquiry.email)}">${escapeHtml(inquiry.email)}</a>
+      <p class="tour-inquiry-card-message">${escapeHtml(inquiry.message)}</p>
+    </article>`;
+}
+
 function renderDashboard() {
   const total = dashboardState.pending.length + dashboardState.history.length;
   const approved = dashboardState.history.filter((quote) => quote.status === "APPROVED").length;
@@ -381,6 +404,7 @@ function renderDashboard() {
   document.getElementById("stat-approved").textContent = approved;
   document.getElementById("stat-sync").textContent = syncPending;
   document.getElementById("pending-nav-count").textContent = dashboardState.pending.length;
+  document.getElementById("tour-inquiry-nav-count").textContent = dashboardState.inquiries.length;
 
   const recent = dashboardState.pending.slice(0, 4);
   document.getElementById("recent-requests").innerHTML = recent.length
@@ -396,6 +420,7 @@ function renderDashboard() {
   renderPending();
   renderHistory();
   renderJourneys();
+  renderTourInquiries();
   renderEvents();
 }
 
@@ -422,6 +447,19 @@ function renderJourneys() {
   document.getElementById("all-journeys").innerHTML = quotes.length
     ? quotes.map(renderJourney).join("")
     : '<div class="operator-empty"><span aria-hidden="true">⌁</span><p>No hay viajes que coincidan con tu búsqueda.</p></div>';
+}
+
+function renderTourInquiries() {
+  const query = document.getElementById("tour-inquiry-search").value.trim().toLocaleLowerCase("es");
+  const inquiries = dashboardState.inquiries.filter((inquiry) =>
+    [inquiry.first_name, inquiry.last_name, inquiry.email, inquiry.tour_name, inquiry.message]
+      .join(" ")
+      .toLocaleLowerCase("es")
+      .includes(query)
+  );
+  document.getElementById("tour-inquiry-list").innerHTML = inquiries.length
+    ? inquiries.map(renderTourInquiry).join("")
+    : '<div class="operator-empty"><span aria-hidden="true">✉</span><p>No hay consultas de tours que coincidan con tu búsqueda.</p></div>';
 }
 
 function renderEvents() {
@@ -462,12 +500,14 @@ function navigateTo(view) {
 async function loadDashboard() {
   setMessage(operatorMessage, "");
   try {
-    const [pending, history] = await Promise.all([
+    const [pending, history, inquiries] = await Promise.all([
       api("/api/operator/quotes"),
-      api("/api/operator/quotes/history")
+      api("/api/operator/quotes/history"),
+      api("/api/operator/tour-inquiries")
     ]);
     dashboardState.pending = pending;
     dashboardState.history = history;
+    dashboardState.inquiries = inquiries;
     try {
       dashboardState.events = await api("/api/operator/integration-events?limit=100");
       setMessage(integrationMessage, "");
@@ -524,6 +564,7 @@ document.getElementById("refresh-dashboard").addEventListener("click", loadDashb
 document.getElementById("pending-search").addEventListener("input", renderPending);
 document.getElementById("journey-search").addEventListener("input", renderJourneys);
 document.getElementById("history-search").addEventListener("input", renderHistory);
+document.getElementById("tour-inquiry-search").addEventListener("input", renderTourInquiries);
 
 operatorDashboard.addEventListener("submit", async (event) => {
   const form = event.target.closest(".price-form");

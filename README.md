@@ -1,8 +1,10 @@
-<<<<<<< HEAD
 # Travel Beyond Tours
 
 Prototipo web para catálogo de tours, solicitudes de viaje y aprobación humana
 (HITL) de cotizaciones.
+
+Para instalar el proyecto desde cero y colaborar en equipo, consulta la
+[guía para colaboradores](docs/GUIA_PARA_COLABORADORES.md).
 
 ## Stack y estructura
 
@@ -50,9 +52,9 @@ Inicia el servidor:
 
 La portada muestra los destinos; al elegir “Plan a trip here” se abre el
 asistente de diseño en `/design.html` con el destino seleccionado. El asistente
-permite elegir fechas o temporada, duración, viajeros, intereses, alojamiento y
-datos de contacto. El panel del operador usa una dirección separada y requiere
-inicio de sesión.
+permite seleccionar fechas de inicio y regreso en el calendario, además de la
+duración, viajeros, intereses, alojamiento y datos de contacto. El panel del
+operador usa una dirección separada y requiere inicio de sesión.
 
 La configuración de VS Code **Travel Beyond Tours** también inicia el backend
 antes de abrir Chrome con F5; requiere `.venv` y `.env` configurados.
@@ -104,7 +106,3 @@ ser revisados por el responsable legal antes de recopilar datos reales.
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
-=======
-# TravelBeyondTours
-agencia de viajes - Proyecto de Integracion
->>>>>>> origin/main
