@@ -506,6 +506,101 @@ if (tourInquiryDialog && tourInquiryForm) {
   });
 }
 
+// INICIALIZAR MAPA DE DESTINOS
+
+function initDestinationsMap() {
+
+    const mapElement = document.getElementById("destinations-map");
+
+    // Evitar errores si la página no tiene mapa
+    if (!mapElement || typeof L === "undefined") {
+        return;
+    }
+
+    // Crear mapa centrado en Sudamérica
+    const map = L.map("destinations-map").setView(
+        [-25, -60],
+        3
+    );
+
+    // Cargar mapa de OpenStreetMap
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }
+    ).addTo(map);
+
+    // Ubicaciones turísticas
+    const locations = [
+        {
+            name: "Santiago",
+            lat: -33.4489,
+            lng: -70.6693,
+            destination: "Santiago"
+        },
+        {
+            name: "Valparaíso",
+            lat: -33.0472,
+            lng: -71.6127,
+            destination: "Valparaíso"
+        },
+        {
+            name: "Wine Country",
+            lat: -34.6388,
+            lng: -71.365,
+            destination: "Wine Country"
+        },
+        {
+            name: "Andes Mountains",
+            lat: -33.3527,
+            lng: -70.248,
+            destination: "Andes Mountains"
+        },
+        {
+            name: "Patagonia",
+            lat: -50.9423,
+            lng: -73.4068,
+            destination: "Patagonia"
+        },
+        {
+            name: "Argentina",
+            lat: -34.6037,
+            lng: -58.3816,
+            destination: "Argentina"
+        },
+        {
+            name: "Rio de Janeiro",
+            lat: -22.9068,
+            lng: -43.1729,
+            destination: "Rio de Janeiro"
+        }
+    ];
+
+    // Crear marcadores
+    locations.forEach(location => {
+
+        const marker = L.marker([
+            location.lat,
+            location.lng
+        ]).addTo(map);
+
+        // Ventana emergente
+        marker.bindPopup(`
+            <div>
+                <h3>${location.name}</h3>
+
+                <a href="/design.html?destination=${encodeURIComponent(location.destination)}">
+                    Plan your trip here
+                </a>
+            </div>
+        `);
+
+    });
+
+}
+
 const query = new URLSearchParams(window.location.search);
 const languageInUrl = query.get("lang") || "en";
 applyLanguage(languageInUrl);
