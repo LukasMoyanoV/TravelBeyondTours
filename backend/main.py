@@ -273,22 +273,20 @@ def create_journey(data: JourneyRequest, db: Session = Depends(get_db)):
     db.refresh(request)
     db.refresh(quote)
 
-    synced = sync_journey_to_pipedrive(db, request, quote)
+    sync_journey_to_pipedrive(db, request, quote)
+
     return {
         "message": (
-            "Solicitud recibida. La cotización requiere aprobación humana."
+            "Solicitud recibida correctamente. "
+            "Nuestro equipo revisará tu solicitud."
         ),
-        "response_time": "Nuestro equipo responderá dentro de 2 días hábiles.",
+        "response_time": (
+            "Nuestro equipo responderá dentro de 2 días hábiles."
+        ),
         "request_id": request.id,
-        "quote_id": quote.id,
-        "status": quote.status,
-        "quote": {
-            "total": quote.total,
-            "breakdown": quote.breakdown,
-            "is_demo": quote.is_demo,
-        },
-        "pipedrive_sync": "synced" if synced else "pending_retry",
+        "status": request.status,
     }
+
 
 
 @app.post("/api/tour-inquiries", status_code=201)

@@ -401,29 +401,19 @@ if (form) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
-      const quote = payload.quote || {};
-      const demoNote = quote.is_demo
-        ? `<p class="demo-warning">${escapeHtml(text("demoWarning"))}</p>`
-        : "";
-      const estimate = quote.total != null
-        ? `<p>${escapeHtml(text("estimatedTotal"))}: <strong>${escapeHtml(
-          quote.breakdown?.currency || "USD"
-        )} ${Number(quote.total).toLocaleString(currentLanguage)}</strong></p>`
-        : "";
-      const accommodationNote = quote.breakdown?.accommodation_requested
-        ? `<p>${escapeHtml(text("accommodationExcluded"))}</p>`
-        : "";
+      
       result.innerHTML = `
         <div class="success" role="status">
           <h3>${escapeHtml(text("requestSuccess"))}</h3>
           <p>${escapeHtml(text("requestReceivedDetail"))}</p>
           <p>${escapeHtml(text("responseDeadline"))}</p>
           <p>${escapeHtml(text("quotePending"))}</p>
-          ${estimate}
-          ${accommodationNote}
-          ${demoNote}
-          <p>${escapeHtml(text("requestId"))}: ${escapeHtml(payload.request_id || "")}</p>
+          <p>
+            ${escapeHtml(text("requestId"))}:
+            ${escapeHtml(payload.request_id || "")}
+          </p>
         </div>`;
+
       form.reset();
       languageField.value = currentLanguage;
       current = 0;
