@@ -978,3 +978,119 @@ textarea { min-height: 150px; resize: vertical; }
 .status-failed { color: #87412c; }
 .sync-state.is-pending { color: #765317; }
 .demo-warning { color: #72520e; }
+
+.signature-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.tour-inquiry-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #dce5d8;
+  border-radius: 20px;
+  color: #214638;
+  background: #fffdf8;
+  box-shadow: 0 24px 80px rgba(8, 24, 17, .3);
+}
+.tour-inquiry-dialog::backdrop { background: rgba(8, 24, 17, .68); backdrop-filter: blur(3px); }
+.tour-inquiry-panel { position: relative; padding: 32px; }
+.tour-inquiry-panel .eyebrow { color: #438269; }
+.tour-inquiry-panel h2 { max-width: 430px; margin: 8px 40px 18px 0; color: #214b3a; font-size: clamp(26px, 5vw, 34px); line-height: 1.15; }
+.tour-inquiry-selected-label { margin: 0 0 4px; color: #728477; font-size: 11px; }
+.tour-inquiry-selected { margin: 0 0 17px; color: #32684c; font-weight: 800; }
+.tour-inquiry-close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; padding: 0; border-radius: 50%; color: #426650; background: #edf3e8; font-size: 23px; line-height: 1; }
+.tour-inquiry-panel form { width: 100%; max-width: none; }
+.tour-inquiry-panel .field-row { gap: 12px; }
+.tour-inquiry-panel label:not(.consent) { margin-top: 10px; color: #355d4b; font-size: 12px; font-weight: 700; }
+.tour-inquiry-panel input:not([type="checkbox"]), .tour-inquiry-panel textarea {
+  margin: 6px 0 10px;
+  border-color: #d9e3d6;
+  border-radius: 10px;
+  color: #234638;
+  background: #fffefb;
+}
+.tour-inquiry-panel textarea { min-height: 105px; }
+.tour-inquiry-panel input:focus, .tour-inquiry-panel textarea:focus { outline: 3px solid rgba(69, 145, 111, .18); border-color: #4a9678; }
+.tour-inquiry-panel .consent { margin: 11px 0 16px; color: #526a59; font-size: 11px; }
+.tour-inquiry-panel .consent a { color: #24765a; }
+.tour-inquiry-actions { display: flex; justify-content: flex-end; }
+.tour-inquiry-actions button { min-height: 46px; border-radius: 24px; background: #2f795a; }
+.tour-inquiry-actions button:hover { background: #225e45; }
+.tour-inquiry-actions button:disabled { cursor: wait; opacity: .7; }
+.tour-inquiry-error { margin: 0 0 14px; color: #974d37; font-size: 12px; line-height: 1.5; }
+.tour-inquiry-success { padding: 18px; border: 1px solid #bad8b6; border-radius: 12px; color: #285b43; background: #edf7e9; font-size: 14px; line-height: 1.6; }
+.tour-inquiry-list { display: grid; gap: 13px; }
+.tour-inquiry-card { padding: 20px 22px; border: 1px solid #dfe7da; border-radius: 15px; background: #fffdf8; }
+.tour-inquiry-card-heading { display: flex; align-items: start; justify-content: space-between; gap: 14px; }
+.tour-inquiry-card-heading h2 { margin: 5px 0 4px; color: #244b38; font-size: 19px; }
+.tour-inquiry-card time { flex: 0 0 auto; color: #788a7b; font-size: 10px; }
+.tour-inquiry-card-message { margin: 14px 0 0; padding: 13px; border-radius: 10px; color: #3e5f4a; background: #f2f5e9; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+#accommodation-options[hidden] { display: none !important; }
+.hotel-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 20px; }
+.hotel-choice {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #dce5d8;
+  border-radius: 14px;
+  color: #355847;
+  background: #fffefb;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.hotel-choice:hover { border-color: #94bb9c; transform: translateY(-1px); }
+.hotel-choice.is-selected { border-color: #438d70; box-shadow: 0 0 0 3px rgba(67, 141, 112, .15); }
+.hotel-choice input { position: absolute; z-index: 1; top: 10px; left: 10px; width: 20px; height: 20px; margin: 0; accent-color: #318263; }
+.hotel-choice:focus-within { outline: 3px solid rgba(69, 145, 111, .24); }
+.hotel-choice-image { display: grid; height: 130px; place-items: center; overflow: hidden; background: #e7eee2; }
+.hotel-choice-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hotel-photo-pending { padding: 15px; color: #526a59; background: linear-gradient(140deg, #e6eddf, #d3e2d2); font-size: 11px; font-weight: 700; text-align: center; }
+.hotel-choice-copy { display: grid; gap: 5px; padding: 12px; }
+.hotel-choice-copy strong { color: #2f5843; font-size: 13px; line-height: 1.35; }
+.hotel-choice-copy small { color: #687f6e; font-size: 10px; }
+
+@media (max-width: 560px) {
+  .tour-inquiry-panel { padding: 26px 20px; }
+  .tour-inquiry-panel .field-row { grid-template-columns: 1fr; gap: 0; }
+  .tour-inquiry-card-heading { flex-direction: column; gap: 4px; }
+  .hotel-choice-grid { grid-template-columns: 1fr; }
+}
+/* Mapa interactivo de destinos */
+
+.map-heading {
+    max-width: 750px;
+    margin: 65px auto 30px;
+    text-align: center;
+}
+
+.map-heading h2 {
+    color: var(--home-text);
+    font-size: clamp(28px, 4vw, 42px);
+}
+
+.map-heading p:not(.eyebrow) {
+    color: var(--home-muted);
+    line-height: 1.6;
+}
+
+#destinations-map {
+    width: 100%;
+    height: 500px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.15);
+    overflow: hidden;
+    z-index: 1;
+}
+
+@media (max-width: 700px) {
+    #destinations-map {
+        height: 350px;
+    }
+}

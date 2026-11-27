@@ -618,3 +618,4 @@ if (form) {
 }
 
 loadPublicConfig();
+initDestinationsMap();
