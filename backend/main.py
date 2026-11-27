@@ -410,50 +410,6 @@ def pending_manual_requests(
         for request in requests
     ]
 
-
-@app.get("/api/operator/requests/manual")
-def pending_manual_requests(
-    db: Session = Depends(get_db),
-    _: str = Depends(require_operator),
-):
-    requests = (
-        db.query(TravelRequest)
-        .filter(
-            TravelRequest.status == "PENDING_MANUAL_QUOTE"
-        )
-        .order_by(TravelRequest.created_at.asc())
-        .all()
-    )
-
-    return [
-        {
-            "request_id": request.id,
-            "customer": request.customer.name,
-            "email": request.customer.email,
-            "origin": request.customer.origin,
-            "destination": request.destination,
-            "destinations": request.destinations,
-            "travel_motives": request.travel_motives,
-            "travel_period": request.travel_period,
-            "duration_days": request.duration_days,
-            "travelers": request.travelers,
-            "include_accommodation": (
-                request.include_accommodation
-            ),
-            "accommodation_preferences": (
-                request.accommodation_preferences
-            ),
-            "special_requirements": (
-                request.special_requirements
-            ),
-            "language": request.language,
-            "status": request.status,
-            "created_at": request.created_at,
-        }
-        for request in requests
-    ]
-
-
 @app.get("/api/operator/quotes/history")
 def quote_history(
     db: Session = Depends(get_db),
