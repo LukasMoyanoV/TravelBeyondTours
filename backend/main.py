@@ -410,6 +410,21 @@ def pending_manual_requests(
         for request in requests
     ]
 
+
+@app.get("/api/operator/quotes")
+def pending_quotes(
+    db: Session = Depends(get_db),
+    _: str = Depends(require_operator),
+):
+    quotes = (
+        db.query(Quote)
+        .filter(Quote.status == "PENDING_HITL")
+        .order_by(Quote.created_at.asc())
+        .all()
+    )
+    return [_quote_dict(quote) for quote in quotes]
+
+
 @app.get("/api/operator/quotes/history")
 def quote_history(
     db: Session = Depends(get_db),
