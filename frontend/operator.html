@@ -417,17 +417,18 @@ function renderDashboard() {
   document.getElementById("stat-sync").textContent = syncPending;
   document.getElementById("pending-nav-count").textContent = pendingTotal;
   document.getElementById("tour-inquiry-nav-count").textContent = dashboardState.inquiries.length;
+  
+  
+  const recent = [
+    ...dashboardState.manual.map(renderManualRequest),
+    ...dashboardState.pending.map(renderJourney)
+  ].slice(0, 4);
 
-  const recent = dashboardState.pending.slice(0, 4);
-  document.getElementById("recent-requests").innerHTML = recent.length
-    ? recent.map(renderJourney).join("")
-    : '<div class="operator-empty"><span aria-hidden="true">✦</span><p>Todo al día. No hay solicitudes pendientes.</p></div>';
-  document.getElementById("integration-overview").innerHTML = dashboardState.events.length
-    ? dashboardState.events.slice(0, 3).map((event) => `
-      <div class="integration-mini-row"><span class="mini-status ${event.status === "failed" ? "is-error" : ""}"></span>
-        <div><strong>${escapeHtml(event.provider)} · ${escapeHtml(event.event_type)}</strong><small>${escapeHtml(statusName(event.status))} · ${formatDate(event.created_at)}</small></div>
-      </div>`).join("")
-    : '<div class="operator-empty compact"><p>No hay eventos recientes registrados.</p></div>';
+  document.getElementById("recent-requests").innerHTML =
+    recent.length
+      ? recent.join("")
+      : '<div class="operator-empty">' +
+        '<p>No hay solicitudes pendientes.</p></div>';
 
   renderPending();
   renderHistory();

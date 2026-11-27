@@ -4,6 +4,7 @@ import unittest
 from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
+from urllib import response
 
 _database_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 _database_file.close()
@@ -150,8 +151,13 @@ class ProjectWorkflowTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 201, response.text)
-        self.assertEqual(response.json()["pipedrive_sync"], "pending_retry")
+
+        self.assertNotIn("pipedrive_sync", response.json())
+
         request = self.db.query(TravelRequest).one()
+
+        self.assertEqual(request.integration_sync_status, "pending")
+
         self.assertTrue(request.consent)
         self.assertIsNotNone(request.consent_at)
         self.assertNotIn("<script>", request.special_requirements)
