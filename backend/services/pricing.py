@@ -5,8 +5,8 @@ from decimal import ROUND_HALF_UP
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .money import RATE_PRECISION, decimal_json, money, to_decimal
-from .models import TariffCard
+from ..money import RATE_PRECISION, decimal_json, money, to_decimal
+from ..models import TariffCard
 
 
 class NoTariffAvailable(ValueError):
