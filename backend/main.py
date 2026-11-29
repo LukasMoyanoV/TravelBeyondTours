@@ -52,6 +52,8 @@ from .schemas import (
 )
 from .services import NoTariffAvailable, calculate_quote
 
+from .routers.public import router as public_router
+
 load_dotenv()
 
 
@@ -120,88 +122,16 @@ def _quote_dict(quote: Quote):
     }
 
 
-def _tour_price(db: Session, tour: Tour):
-    tariff = (
-        db.query(TariffCard)
-        .filter(
-            TariffCard.active.is_(True),
-            TariffCard.destination == tour.destination,
-            TariffCard.travel_style == "*",
-        )
-        .order_by(TariffCard.public_rate.asc())
-        .first()
-    )
-    if not tariff:
-        return {"base_price": None, "price_is_demo": None}
-    return {
-        "base_price": decimal_json(tariff.public_rate),
-        "price_is_demo": tariff.is_demo,
-        "currency": tariff.currency,
-    }
 
 
-@app.get("/api/health")
-def health():
-    return {"status": "ok", "service": "Travel Beyond Tours"}
 
 
-@app.get("/api/integrations")
-def integrations():
-    return {
-        "google_maps": google_maps_status(),
-        "stripe": stripe_status(),
-        "pipedrive": pipedrive_status(),
-        "whatsapp": whatsapp_status(),
-    }
 
 
-@app.get("/api/public-config")
-def public_config():
-    phone_number = "".join(
-        character
-        for character in os.getenv("WHATSAPP_PHONE_NUMBER", "")
-        if character.isdigit()
-    )
-    return {"whatsapp_phone_number": phone_number or None}
 
 
-@app.get("/api/tours")
-def get_tours(db: Session = Depends(get_db)):
-    tours = db.query(Tour).all()
-    return [
-        {
-            "id": tour.id,
-            "name": tour.name,
-            "destination": tour.destination,
-            "category": tour.category,
-            "description": tour.description,
-            **_tour_price(db, tour),
-            "duration_days": tour.duration_days,
-            "image_url": tour.image_url,
-        }
-        for tour in tours
-    ]
 
 
-@app.get("/api/tours/{tour_id}")
-def get_tour(tour_id: int, db: Session = Depends(get_db)):
-    tour = db.query(Tour).filter(Tour.id == tour_id).first()
-    if not tour:
-        raise HTTPException(404, "Tour no encontrado.")
-
-    return {
-        "id": tour.id,
-        "name": tour.name,
-        "destination": tour.destination,
-        "category": tour.category,
-        "description": tour.description,
-        **_tour_price(db, tour),
-        "duration_days": tour.duration_days,
-        "itinerary": [
-            {"day": item.day_number, "title": item.title, "description": item.description}
-            for item in sorted(tour.itineraries, key=lambda item: item.day_number)
-        ],
-    }
 
 
 @app.post("/api/journey", status_code=201)
@@ -682,4 +612,6 @@ def create_payment(
 
 
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+app.include_router(public_router)
+
 app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
