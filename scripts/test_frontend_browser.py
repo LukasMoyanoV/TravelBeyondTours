@@ -18,6 +18,10 @@ TOURS = [{'id': n, 'name': name, 'destination': destination, 'category': 'Nature
              ('Torres del Paine', 'Torres del Paine'), ('Archipiélago de Chiloé', 'Chiloé'),
              ('Salar de Uyuni', 'Uyuni'), ('Cusco y Valle Sagrado', 'Cusco'),
              ('Cataratas del Iguazú', 'Iguazú')], 1)]
+TOURS[0]['translations'] = {
+    'en': {'name': 'Southern Patagonia', 'description': 'Landscapes, glaciers and parks in the far south.'},
+    'pt': {'name': 'Patagônia Austral', 'description': 'Paisagens, geleiras e parques do extremo sul.'},
+}
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
@@ -191,9 +195,25 @@ class FrontendBrowserTests(unittest.TestCase):
         self.page.locator('#api-tour-grid .catalog-detail-link').first.click()
         expect(self.page.locator('#tour-name')).to_have_text('Patagonia Austral')
         expect(self.page.locator('#tour-itinerary li')).to_have_count(1)
+        for lang, name, description in [
+            ('es', 'Patagonia Austral', 'Experiencia de prueba.'),
+            ('en', 'Southern Patagonia', 'Landscapes, glaciers and parks in the far south.'),
+            ('pt', 'Patagônia Austral', 'Paisagens, geleiras e parques do extremo sul.'),
+        ]:
+            self.page.locator('#language-picker').select_option(lang)
+            expect(self.page.locator('html')).to_have_attribute('lang', lang)
+            expect(self.page.locator('#tour-name')).to_have_text(name)
+            expect(self.page.locator('#tour-description')).to_have_text(description)
         self.page.locator('#tour-inquire').click()
         expect(self.page.locator('#tour-inquiry-dialog')).to_be_visible()
-        expect(self.page.locator('#tour-inquiry-selected')).to_have_text('Patagonia Austral')
+        expect(self.page.locator('#tour-inquiry-selected')).to_have_text('Patagônia Austral')
+
+    def test_archived_tour_detail_404(self):
+        self.open_page('/tour.html?id=999&lang=pt')
+        expect(self.page.locator('#tour-status')).to_have_text(
+            'Este tour está indisponível. Volte ao catálogo.'
+        )
+        expect(self.page.locator('#tour-content')).to_be_hidden()
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -1031,3 +1031,6 @@
     width: 100%;
   }
 }
+
+/* Details action, without changing image sizes */
+.home-page .catalog-detail-link {display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:24px;background:#e8efe2;color:#183d33;border:1px solid #cbdccf;text-align:center;font-size:13px}

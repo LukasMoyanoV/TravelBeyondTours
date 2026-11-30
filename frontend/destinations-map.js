@@ -80,37 +80,37 @@
       destination: "Atacama",
       key: "mapAtacama",
       coordinates: [-22.9111, -68.2011],
-      planner: false
+      planner: true
     },
     {
       destination: "Torres del Paine",
       key: "mapTorres",
       coordinates: [-50.9423, -73.4068],
-      planner: false
+      planner: true
     },
     {
       destination: "Chiloé",
       key: "mapChiloe",
       coordinates: [-42.4800, -73.7620],
-      planner: false
+      planner: true
     },
     {
       destination: "Uyuni",
       key: "mapUyuni",
       coordinates: [-20.1338, -67.4891],
-      planner: false
+      planner: true
     },
     {
       destination: "Cusco",
       key: "mapCusco",
       coordinates: [-13.5319, -71.9675],
-      planner: false
+      planner: true
     },
     {
       destination: "Iguazú",
       key: "mapIguazu",
       coordinates: [-25.6953, -54.4367],
-      planner: false
+      planner: true
     }
   ];
 
@@ -168,7 +168,7 @@
     const button = createElement(
       "button",
       "button button-teal map-action",
-      translate("catalogInquire") + ": " + tour.name
+      translate("catalogInquire") + ": " + (tour.translations?.[language()]?.name || tour.name)
     );
 
     button.type = "button";

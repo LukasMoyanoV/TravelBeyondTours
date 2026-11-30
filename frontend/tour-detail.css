@@ -1,0 +1,13 @@
+.tour-detail-page {color:#183d33;background:#f5f4e9}
+.tour-detail-main {max-width:960px;margin:0 auto;padding:clamp(20px,5vw,60px) 20px 60px}
+.tour-detail-main article {background:#fffdf7;border:1px solid #dce5d8;border-radius:20px;padding:clamp(20px,4vw,42px);overflow-wrap:anywhere}
+.tour-detail-main h1 {font:500 clamp(32px,5vw,54px)/1.15 Georgia,serif;margin:12px 0 20px}
+.tour-detail-main h2 {font-size:clamp(24px,4vw,34px);margin-top:32px}
+.tour-detail-main p {line-height:1.7;color:#4f6556}
+.tour-detail-main .eyebrow {color:#28644f}
+.tour-itinerary {padding:0;list-style:none;display:grid;gap:12px;margin:24px 0}
+.tour-itinerary li {padding:16px 20px;border-left:4px solid #28644f;background:#edf2e7;border-radius:8px}
+.tour-itinerary h3 {font-size:18px;margin:0 0 8px}
+.tour-itinerary p {margin:0;white-space:pre-wrap}
+.tour-detail-main .button,.catalog-detail-link {display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#28644f;color:white;border-radius:24px;text-decoration:none;text-align:center}
+.home-page .catalog-detail-link {background:#e8efe2;color:#183d33;border:1px solid #cbdccf}

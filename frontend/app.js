@@ -485,7 +485,7 @@ if (tourInquiryDialog && tourInquiryForm) {
     tourInquiryForm.elements.language.value =
       currentLanguage;
 
-    selectedTour.textContent = tourName;
+    selectedTour.textContent = button.dataset.inquireLabel || tourName;
 
     tourInquirySuccess.hidden = true;
     tourInquiryForm.hidden = false;

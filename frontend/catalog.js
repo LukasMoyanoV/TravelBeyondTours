@@ -183,6 +183,11 @@
   }
 
   function createTourCard(tour) {
+    const language = document.documentElement.lang || "en";
+    const copy = tour.translations?.[language];
+    const displayName = copy?.name || tour.name;
+    const displayDescription = copy?.description || tour.description;
+    const categoryKey = {Nature: "catalogNature", Adventure: "catalogAdventure", Culture: "catalogCulture"}[tour.category];
     const card = createElement("article", "catalog-card");
 
     // Card heading
@@ -197,7 +202,7 @@
     const category = createElement(
       "span",
       "catalog-category",
-      tour.category || translate("catalogExperience")
+      categoryKey ? translate(categoryKey) : (tour.category || translate("catalogExperience"))
     );
 
     header.append(destination, category);
@@ -208,13 +213,13 @@
     const title = createElement(
       "h3",
       "catalog-card-title",
-      tour.name
+      displayName
     );
 
     const description = createElement(
       "p",
       "catalog-card-description",
-      tour.description || translate("catalogNoDescription")
+      displayDescription || translate("catalogNoDescription")
     );
 
     body.append(title, description);
@@ -269,8 +274,12 @@
 
     button.type = "button";
     button.dataset.inquireTour = tour.name;
+    button.dataset.inquireLabel = displayName;
+    button.dataset.tourId = String(tour.id);
 
-    body.append(information, button);
+    const detailLink = createElement("a", "button catalog-detail-link", translate("tourDetail"));
+    detailLink.href = `/tour.html?id=${encodeURIComponent(tour.id)}&lang=${encodeURIComponent(language)}`;
+    body.append(information, detailLink, button);
     card.append(
       createTourImage(tour),
       header,
@@ -377,6 +386,15 @@
       clearTimeout(timeout);
 
       renderCatalog();
+
+      const url = new URL(window.location.href);
+      const requested = url.searchParams.get("inquireTour");
+      if (requested && catalogState === "ready") {
+        const button = [...grid.querySelectorAll("[data-tour-id]")].find(el => el.dataset.tourId === requested);
+        url.searchParams.delete("inquireTour");
+        history.replaceState(null, "", url);
+        button?.click();
+      }
 
       document.dispatchEvent(
         new CustomEvent("travel:catalog-updated", {

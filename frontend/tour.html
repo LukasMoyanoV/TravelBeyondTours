@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Travel Beyond Tours</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/responsive.css">
+  <link rel="stylesheet" href="/accessibility.css">
+  <link rel="stylesheet" href="/tour-detail.css">
+  <script defer src="/translations.js"></script>
+  <script defer src="/tour-detail.js"></script>
+</head>
+<body class="design-page tour-detail-page">
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to content</a>
+  <header class="design-header"><nav aria-label="Main navigation" data-i18n-aria-label="mainNavigation">
+    <a class="brand" id="catalog-back" href="/#catalog" data-i18n="tourBack">Back to tours</a>
+    <label for="language-picker" data-i18n="languageLabel">Language</label>
+    <select id="language-picker"><option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option></select>
+  </nav></header>
+  <main id="main-content" tabindex="-1" class="tour-detail-main">
+    <p id="tour-status" role="status" aria-live="polite"></p>
+    <article id="tour-content" hidden>
+      <p id="tour-destination" class="eyebrow"></p>
+      <h1 id="tour-name"></h1>
+      <p id="tour-description"></p>
+      <p id="tour-duration"></p>
+      <p data-i18n="priceOnRequest">Price on request</p>
+      <p id="tour-demo" class="demo-warning" hidden data-i18n="demoWarning">DEMO rate</p>
+      <h2 data-i18n="tourItinerary">Itinerary</h2>
+      <p data-i18n="tourItineraryNote">Indicative program. Confirm availability with our team.</p>
+      <ol id="tour-itinerary" class="tour-itinerary"></ol>
+      <p id="tour-empty" data-i18n="tourNoItinerary" hidden></p>
+      <a id="tour-inquire" class="button" href="/#catalog" data-i18n="catalogInquire">Ask about this tour</a>
+    </article>
+  </main>
+</body>
+</html>
