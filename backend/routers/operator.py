@@ -28,37 +28,17 @@ from ..schemas import (
     QuotePriceUpdate,
 )
 
+from ..services.quote_service import (
+    list_pending_quotes,
+    list_quote_history,
+    adjust_quote_price,
+    decide_quote,
+    retry_quote_sync,
+)
+
 router = APIRouter()
 
 
-def _quote_dict(quote: Quote):
-    return {
-        "quote_id": quote.id,
-        "request_id": quote.request_id,
-        "destination": quote.request.destination,
-        "destinations": quote.request.destinations,
-        "travel_period": quote.request.travel_period,
-        "duration_days": quote.request.duration_days,
-        "style": quote.request.travel_style,
-        "travel_motives": quote.request.travel_motives,
-        "travelers": quote.request.travelers,
-        "include_accommodation": quote.request.include_accommodation,
-        "accommodation_preferences": quote.request.accommodation_preferences,
-        "customer": quote.request.customer.name,
-        "email": quote.request.customer.email,
-        "origin": quote.request.customer.origin,
-        "total": decimal_json(quote.total),
-        "breakdown": quote.breakdown,
-        "is_demo": quote.is_demo,
-        "status": quote.status,
-        "approved_by": quote.approved_by,
-        "approved_at": quote.approved_at,
-        "rejected_by": quote.rejected_by,
-        "rejected_at": quote.rejected_at,
-        "rejection_reason": quote.rejection_reason,
-        "pipedrive_deal_id": quote.pipedrive_deal_id,
-        "integration_sync_status": quote.request.integration_sync_status,
-    }
 
 
 @router.post("/api/operator/auth/login")
@@ -148,13 +128,7 @@ def pending_quotes(
     db: Session = Depends(get_db),
     _: str = Depends(require_operator),
 ):
-    quotes = (
-        db.query(Quote)
-        .filter(Quote.status == "PENDING_HITL")
-        .order_by(Quote.created_at.asc())
-        .all()
-    )
-    return [_quote_dict(quote) for quote in quotes]
+    return list_pending_quotes(db)
 
 
 @router.get("/api/operator/quotes/history")
@@ -162,13 +136,7 @@ def quote_history(
     db: Session = Depends(get_db),
     _: str = Depends(require_operator),
 ):
-    quotes = (
-        db.query(Quote)
-        .filter(Quote.status.in_(["APPROVED", "REJECTED"]))
-        .order_by(Quote.created_at.desc())
-        .all()
-    )
-    return [_quote_dict(quote) for quote in quotes]
+    return list_quote_history(db)
 
 
 @router.get("/api/operator/tour-inquiries")
@@ -203,46 +171,7 @@ def update_quote_price(
     db: Session = Depends(get_db),
     username: str = Depends(require_operator),
 ):
-    quote = db.query(Quote).filter(Quote.id == quote_id).first()
-    if not quote:
-        raise HTTPException(404, "Cotización no encontrada.")
-    if quote.status != "PENDING_HITL":
-        raise HTTPException(409, "Solo se puede editar una cotización pendiente.")
-
-    previous_total = money(quote.total)
-    quote.total = money(data.total)
-    quote.breakdown = decimal_json(
-        {
-            **(quote.breakdown or {}),
-            "previous_total": previous_total,
-            "operator_adjustment": money(
-                quote.total - previous_total
-            ),
-            "adjustment_reason": data.reason,
-            "total": quote.total,
-        }
-    )
-    db.add(
-        QuoteAdjustment(
-            quote_id=quote.id,
-            changed_by=username,
-            previous_total=previous_total,
-            new_total=quote.total,
-            reason=data.reason,
-        )
-    )
-    db.commit()
-
-    synced = sync_quote_status_to_pipedrive(db, quote)
-
-    return {
-        "quote_id": quote.id,
-        "total": decimal_json(quote.total),
-        "breakdown": quote.breakdown,
-        "pipedrive_sync": (
-            "synced" if synced else "pending_retry"
-        ),
-    }
+    return adjust_quote_price(quote_id, data, db, username)
 
 
 @router.post("/api/operator/quotes/{quote_id}/approval")
@@ -252,36 +181,7 @@ def process_quote(
     db: Session = Depends(get_db),
     username: str = Depends(require_operator),
 ):
-    quote = db.query(Quote).filter(Quote.id == quote_id).first()
-    if not quote:
-        raise HTTPException(404, "Cotización no encontrada.")
-    if quote.status != "PENDING_HITL":
-        raise HTTPException(409, "La cotización ya fue procesada.")
-    if not data.approved and not data.rejection_reason:
-        raise HTTPException(422, "El motivo del rechazo es obligatorio.")
-
-    now = datetime.utcnow()
-    if data.approved:
-        quote.status = "APPROVED"
-        quote.request.status = "APPROVED"
-        quote.approved_by = username
-        quote.approved_at = now
-    else:
-        quote.status = "REJECTED"
-        quote.request.status = "REJECTED"
-        quote.rejected_by = username
-        quote.rejected_at = now
-        quote.rejection_reason = data.rejection_reason
-    db.commit()
-
-    synced = sync_quote_status_to_pipedrive(db, quote)
-    return {
-        "message": "Cotización aprobada." if data.approved else "Cotización rechazada.",
-        "quote_id": quote.id,
-        "status": quote.status,
-        "total": decimal_json(quote.total),
-        "pipedrive_sync": "synced" if synced else "pending_retry",
-    }
+    return decide_quote(quote_id, data, db, username)
 
 
 @router.post("/api/operator/requests/{request_id}/pipedrive-retry")
@@ -291,37 +191,7 @@ def retry_pipedrive_sync(
     _: str = Depends(require_operator),
 ):
 
-    request = (
-        db.query(TravelRequest)
-        .filter(TravelRequest.id == request_id)
-        .first()
-    )
-
-    if not request:
-        raise HTTPException(
-            404,
-            "Solicitud no encontrada.",
-        )
-
-    quote = (
-        db.query(Quote)
-        .filter(Quote.request_id == request_id)
-        .first()
-    )
-
-    if not quote:
-        raise HTTPException(
-            409,
-            "La solicitud aún no tiene cotización.",
-        )
-
-    synced = sync_quote_status_to_pipedrive(db, quote)
-
-    return {
-        "request_id": request.id,
-        "status": request.integration_sync_status,
-        "synced": synced,
-    }
+    return retry_quote_sync(request_id, db)
 
 
 @router.get("/api/operator/integration-events")
