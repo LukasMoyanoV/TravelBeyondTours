@@ -261,3 +261,306 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Homepage editorial redesign */
+
+/* Main hero */
+
+.home-page .hero {
+  min-height: clamp(680px, 92vh, 900px);
+  align-items: stretch;
+  justify-content: flex-start;
+  background-color: #183d33;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(10, 30, 23, .88),
+      rgba(10, 30, 23, .40)
+    ),
+    linear-gradient(
+      0deg,
+      rgba(10, 30, 23, .65),
+      transparent 45%
+    ),
+    url("/assets/andes.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.home-page .home-navigation {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.home-page .hero-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 85px 7%;
+}
+
+.home-page .hero-content h1 {
+  max-width: 790px;
+  margin: 18px 0 24px;
+  color: #fffdf7;
+  text-wrap: balance;
+}
+
+.home-page .hero-content > p:not(.eyebrow) {
+  max-width: 610px;
+  color: #f5f4e9;
+  font-size: clamp(16px, 1.6vw, 20px);
+  line-height: 1.75;
+}
+
+.home-page .hero-bottom {
+  position: static;
+  margin: 0 7%;
+  padding: 22px 0;
+  border-top: 1px solid rgba(255, 255, 255, .25);
+  color: #fffdf7;
+}
+
+.home-page .hero-actions {
+  margin-top: 28px;
+  gap: 20px;
+}
+
+/* Section typography and spacing */
+
+.home-page section.home-section {
+  padding: clamp(56px, 7vw, 110px) 6%;
+}
+
+.home-page .section-heading {
+  margin-bottom: 36px;
+}
+
+.home-page .section-heading h2 {
+  max-width: 850px;
+  font-size: clamp(30px, 4.4vw, 54px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.home-page .section-heading p:not(.eyebrow) {
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.home-page .section-heading-row {
+  gap: 28px;
+}
+
+/* Card system */
+
+.home-page .principles-grid,
+.home-page .signature-grid,
+.home-page .local-grid,
+.home-page .partners-grid {
+  gap: 22px;
+}
+
+.home-page .principle-card,
+.home-page .local-card {
+  padding: 28px;
+  border: 1px solid var(--home-border);
+  border-radius: 16px;
+  background: var(--home-surface);
+  box-shadow: 0 8px 28px rgba(24, 61, 51, .05);
+}
+
+.home-page .principle-card h3,
+.home-page .local-card h3 {
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.home-page .signature-card,
+.home-page .destination-card,
+.home-page .partner-card,
+.home-page .experience-card {
+  border-radius: 18px;
+  border-color: var(--home-border);
+  box-shadow: 0 10px 30px rgba(24, 61, 51, .09);
+  overflow: hidden;
+}
+
+.home-page .signature-card {
+  min-height: 440px;
+}
+
+.home-page .signature-card-content,
+.home-page .destination-card-content {
+  padding: 25px;
+  overflow-wrap: anywhere;
+}
+
+.home-page .signature-card h3,
+.home-page .destination-card h3,
+.home-page .partner-card h3 {
+  font-family: var(--home-heading-font);
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #fffdf7;
+}
+
+.home-page .signature-card p,
+.home-page .destination-card p,
+.home-page .partner-card p {
+  color: #fffdf7;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.home-page .signature-card p {
+  min-height: 0;
+}
+
+.home-page .signature-link {
+  min-height: 44px;
+}
+
+.home-page .destination-card {
+  min-height: 350px;
+}
+
+.home-page .destination-cards {
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.home-page .destination-whatsapp {
+  margin-left: 0;
+}
+
+/* Experiences */
+
+.home-page .experience-card {
+  min-height: 400px;
+}
+
+.home-page .experience-content {
+  padding: clamp(24px, 4vw, 42px);
+}
+
+/* Partners */
+
+.home-page .partner-card {
+  min-height: 390px;
+}
+
+.home-page .partner-card > div {
+  padding: 26px;
+  background: linear-gradient(
+    0deg,
+    rgba(8, 25, 19, .97),
+    rgba(8, 25, 19, .48)
+  );
+}
+
+/* Footer */
+
+.home-page .site-footer {
+  padding: 44px 6%;
+  gap: 28px;
+}
+
+.home-page .site-footer p,
+.home-page .footer-links a {
+  font-size: 14px;
+}
+
+.home-page .footer-links a:hover {
+  color: var(--home-gold);
+  text-decoration: underline;
+}
+
+/* Tablet */
+
+@media (max-width: 1100px) {
+  .home-page .signature-grid,
+  .home-page .destination-cards,
+  .home-page .partners-grid,
+  .home-page .principles-grid,
+  .home-page .local-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .home-page .hero {
+    min-height: 680px;
+  }
+
+  .home-page .hero-content {
+    padding: 54px 6%;
+  }
+
+  .home-page .hero-content h1 {
+    font-size: clamp(36px, 10vw, 48px);
+  }
+
+  .home-page .hero-bottom {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .home-page .section-heading-row {
+    display: block;
+  }
+
+  .home-page .signature-grid,
+  .home-page .destination-cards,
+  .home-page .partners-grid,
+  .home-page .principles-grid,
+  .home-page .local-grid,
+  .home-page .experience-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .home-page .signature-card {
+    min-height: 390px;
+  }
+
+  .home-page .destination-card {
+    min-height: 330px;
+  }
+
+  .home-page .experience-card {
+    min-height: 360px;
+  }
+
+  .home-page .partner-card {
+    min-height: 340px;
+  }
+
+  .home-page .destination-heading > .text-link {
+    white-space: normal;
+  }
+
+  .home-page .site-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-page .site-footer p {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .signature-card:hover {
+    transform: none;
+  }
+}
