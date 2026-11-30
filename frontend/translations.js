@@ -779,3 +779,68 @@ Object.assign(window.travelTranslations.pt, {
   catalogImageUnavailable: "Imagem indisponível",
   catalogReferencePhoto: "Foto de referência"
 });
+
+// Interactive map translations
+
+Object.assign(window.travelTranslations.en, {
+  mapEyebrow: "EXPLORE SOUTH AMERICA",
+  mapTitle: "Discover your next destination.",
+  mapDescription: "Explore our destinations and discover available travel experiences.",
+  mapSelectLabel: "Select a destination",
+  mapChooseDestination: "Choose a destination...",
+  mapSelectHint: "Select a destination or a marker to explore your travel options.",
+  mapReset: "View all destinations",
+  mapAvailableTours: "Available experiences",
+  mapPlanJourney: "Plan my journey",
+  mapUnavailable: "The map is unavailable. You can still use the destination selector.",
+  mapTilesUnavailable: "Some map images could not be loaded. You can still select a destination.",
+  mapAriaLabel: "Interactive destinations map",
+  mapAtacama: "Atacama Desert",
+  mapTorres: "Torres del Paine",
+  mapChiloe: "Chiloé Island",
+  mapUyuni: "Uyuni Salt Flats",
+  mapCusco: "Cusco",
+  mapIguazu: "Iguazu Falls"
+});
+
+Object.assign(window.travelTranslations.es, {
+  mapEyebrow: "EXPLORA SUDAMÉRICA",
+  mapTitle: "Descubre tu próximo destino.",
+  mapDescription: "Explora nuestros destinos y descubre las experiencias de viaje disponibles.",
+  mapSelectLabel: "Selecciona un destino",
+  mapChooseDestination: "Elige un destino...",
+  mapSelectHint: "Selecciona un destino o marcador para explorar tus opciones de viaje.",
+  mapReset: "Ver todos los destinos",
+  mapAvailableTours: "Experiencias disponibles",
+  mapPlanJourney: "Diseñar mi viaje",
+  mapUnavailable: "El mapa no está disponible. Puedes utilizar el selector de destinos.",
+  mapTilesUnavailable: "No se pudieron cargar algunas imágenes del mapa. Aún puedes seleccionar un destino.",
+  mapAriaLabel: "Mapa interactivo de destinos",
+  mapAtacama: "Desierto de Atacama",
+  mapTorres: "Torres del Paine",
+  mapChiloe: "Chiloé",
+  mapUyuni: "Salar de Uyuni",
+  mapCusco: "Cusco",
+  mapIguazu: "Cataratas del Iguazú"
+});
+
+Object.assign(window.travelTranslations.pt, {
+  mapEyebrow: "EXPLORE A AMÉRICA DO SUL",
+  mapTitle: "Descubra seu próximo destino.",
+  mapDescription: "Explore nossos destinos e descubra as experiências de viagem disponíveis.",
+  mapSelectLabel: "Selecione um destino",
+  mapChooseDestination: "Escolha um destino...",
+  mapSelectHint: "Selecione um destino ou marcador para explorar suas opções de viagem.",
+  mapReset: "Ver todos os destinos",
+  mapAvailableTours: "Experiências disponíveis",
+  mapPlanJourney: "Planejar minha viagem",
+  mapUnavailable: "O mapa está indisponível. Você ainda pode usar o seletor de destinos.",
+  mapTilesUnavailable: "Algumas imagens do mapa não foram carregadas. Você ainda pode selecionar um destino.",
+  mapAriaLabel: "Mapa interativo de destinos",
+  mapAtacama: "Deserto do Atacama",
+  mapTorres: "Torres del Paine",
+  mapChiloe: "Ilha de Chiloé",
+  mapUyuni: "Salar de Uyuni",
+  mapCusco: "Cusco",
+  mapIguazu: "Cataratas do Iguaçu"
+});

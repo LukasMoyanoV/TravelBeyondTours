@@ -375,7 +375,17 @@
 
     } finally {
       clearTimeout(timeout);
+
       renderCatalog();
+
+      document.dispatchEvent(
+        new CustomEvent("travel:catalog-updated", {
+          detail: {
+            tours: [...tours],
+            state: catalogState
+          }
+        })
+      );
     }
   }
 
