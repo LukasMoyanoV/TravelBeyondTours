@@ -11,6 +11,7 @@
 <title>Travel Beyond Tours</title>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/responsive.css">
 </head>
 <body class="home-page">
 <a class="skip-link" href="#main-content"
@@ -181,16 +182,58 @@
         </div>
       </article>
     </div>
+    <!-- Interactive destinations map -->
     <div class="map-heading">
-    <p class="eyebrow">EXPLORE SOUTH AMERICA</p>
-    <h2>Discover our destinations on the map</h2>
-    <p>
-        Explore the places where your next adventure can begin.
-        Select a marker to learn more.
-    </p>
-</div>
+      <p class="eyebrow" data-i18n="mapEyebrow">
+        EXPLORE SOUTH AMERICA
+      </p>
 
-<div id="destinations-map"></div>
+      <h2 data-i18n="mapTitle">
+        Discover your next destination.
+      </h2>
+
+      <p data-i18n="mapDescription">
+        Explore our destinations and discover available
+        travel experiences.
+      </p>
+    </div>
+
+    <div class="map-explorer">
+      <div class="map-toolbar">
+        <div class="map-selector">
+          <label for="map-destination-select"
+                 data-i18n="mapSelectLabel">
+            Select a destination
+          </label>
+
+          <select id="map-destination-select"></select>
+        </div>
+
+        <button id="map-reset"
+                type="button"
+                class="button button-teal"
+                data-i18n="mapReset">
+          View all destinations
+        </button>
+      </div>
+
+      <div id="destinations-map"
+           role="region"
+           aria-label="Interactive destinations map"
+           data-i18n-aria-label="mapAriaLabel">
+      </div>
+
+      <p id="map-status"
+         class="map-status"
+         role="status"
+         hidden>
+      </p>
+
+      <div id="map-destination-details"
+           class="map-destination-details"
+           aria-live="polite">
+      </div>
+    </div>
   </section>
 
   <section id="transfers" class="transfer-section">
@@ -339,6 +382,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/app.js"></script>
 <script src="/home-navigation.js"></script>
+<script src="/destinations-map.js"></script>
 <script src="/catalog.js"></script>
 </body>
 </html>

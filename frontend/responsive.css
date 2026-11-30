@@ -1,0 +1,576 @@
+/* ========================================
+   TRAVEL BEYOND TOURS
+   Global responsive interface
+======================================== */
+
+/* Base responsive rules */
+
+.home-page,
+.design-page,
+.operator-page {
+  min-width: 0;
+}
+
+.home-page [hidden],
+.design-page [hidden],
+.operator-page [hidden] {
+  display: none !important;
+}
+
+.home-page img,
+.design-page img,
+.operator-page img {
+  max-width: 100%;
+}
+
+.home-page .catalog-card,
+.home-page .signature-card,
+.home-page .destination-card,
+.home-page .experience-card,
+.design-page .journey-form-card,
+.operator-page .operator-main,
+.operator-page .operator-widget,
+.operator-page .quote-card,
+.operator-page .tour-inquiry-card {
+  min-width: 0;
+}
+
+/* Prevent content overflow */
+
+.catalog-card-title,
+.catalog-card-description,
+.quote-email,
+.quote-card-heading,
+.tour-inquiry-card-heading,
+.event-main,
+.decision-details,
+.journey-aside-copy,
+.hotel-choice-copy,
+.tour-inquiry-selected {
+  overflow-wrap: anywhere;
+}
+
+/* Forms */
+
+.design-page input:not([type="checkbox"]):not([type="radio"]),
+.design-page select,
+.design-page textarea,
+.operator-page input,
+.operator-page textarea,
+.tour-inquiry-panel input:not([type="checkbox"]),
+.tour-inquiry-panel textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ========================================
+   Large displays
+======================================== */
+
+@media (min-width: 1600px) {
+
+  .home-page .signature-grid,
+  .home-page .destination-cards,
+  .home-page .principles-grid,
+  .home-page .experience-cards,
+  .home-page .partners-grid,
+  .home-page .local-grid {
+    max-width: 1500px;
+    margin-inline: auto;
+  }
+
+  .home-page .section-heading {
+    margin-inline: auto;
+  }
+
+  .home-page .section-heading-row {
+    max-width: 1500px;
+  }
+
+}
+
+/* ========================================
+   Small laptops
+======================================== */
+
+@media (max-width: 1200px) {
+
+  .operator-page .operator-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operator-page .operator-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .operator-page .operator-form {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .operator-page .operator-form button {
+    grid-column: 1 / -1;
+  }
+
+  .operator-page .quote-decision-actions {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .operator-page .quote-decision-actions label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+}
+
+/* ========================================
+   Tablets
+======================================== */
+
+@media (max-width: 900px) {
+
+  .home-page .section-heading-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .home-page .destination-heading {
+    display: block;
+  }
+
+  .home-page .destination-heading > .text-link {
+    white-space: normal;
+  }
+
+  .design-page .journey-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .design-page .journey-aside {
+    min-height: auto;
+    padding: 26px;
+  }
+
+  .design-page .journey-route-art {
+    height: 145px;
+  }
+
+  .design-page .journey-form-card {
+    padding: 26px;
+  }
+
+  .operator-page .operator-breadcrumb {
+    flex-wrap: wrap;
+  }
+
+  .operator-page .operator-topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-block: 12px;
+  }
+
+}
+
+/* ========================================
+   Mobile devices
+======================================== */
+
+@media (max-width: 760px) {
+
+  /* Public homepage */
+
+  .home-page .hero-content {
+    min-width: 0;
+    padding-inline: 6%;
+  }
+
+  .home-page .hero-actions {
+    flex-wrap: wrap;
+  }
+
+  .home-page .home-navigation .brand {
+    min-width: 0;
+    font-size: 12px;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+  }
+
+  .home-page .review-band {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .home-page .review-intro,
+  .home-page .review-standards {
+    grid-column: 1 / -1;
+    padding: 12px 0;
+    border-left: none;
+  }
+
+  /* Journey planner */
+
+  .design-page .design-header nav {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .design-page .design-header nav .brand {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .design-page .journey {
+    padding: 30px 16px 65px;
+  }
+
+  .design-page .journey-heading h1 {
+    font-size: clamp(30px, 7vw, 42px);
+  }
+
+  .design-page .choice {
+    min-height: 48px;
+  }
+
+  .design-page .journey-form-card
+  input:not([type="checkbox"]):not([type="radio"]),
+  .design-page .journey-form-card select,
+  .design-page .journey-form-card textarea {
+    font-size: 16px;
+  }
+
+  /* Operator dashboard */
+
+  .operator-page .operator-dashboard {
+    display: block;
+  }
+
+  .operator-page .operator-navigation {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    padding-bottom: 5px;
+  }
+
+  .operator-page .operator-nav-item {
+    flex: 0 0 auto;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .operator-page .operator-topbar {
+    min-height: 60px;
+  }
+
+  .operator-page .refresh-button,
+  .operator-page .logout-mobile {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .operator-page .operator-search input,
+  .operator-page .operator-form input,
+  .operator-page .quote-decision-actions input,
+  .operator-page .login-form input {
+    font-size: 16px;
+  }
+
+  .operator-page .operator-form button,
+  .operator-page .quote-decision-actions button,
+  .operator-page .journey-review-button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .operator-page .quote-card-heading {
+    flex-wrap: wrap;
+  }
+
+  .operator-page .status-badge {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .operator-page .journey-row-main > p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .operator-page .quote-trip-summary {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  /* Inquiry modal */
+
+  .tour-inquiry-dialog {
+    width: calc(100% - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overscroll-behavior: contain;
+  }
+
+  .tour-inquiry-panel
+  input:not([type="checkbox"]),
+  .tour-inquiry-panel textarea {
+    font-size: 16px;
+  }
+
+  .tour-inquiry-close {
+    width: 44px;
+    height: 44px;
+  }
+
+}
+
+/* ========================================
+   Compact phones
+======================================== */
+
+@media (max-width: 480px) {
+
+  /* Homepage */
+
+  .home-page .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .home-page .hero-actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .home-page .hero-actions .text-link {
+    text-align: center;
+  }
+
+  .home-page .review-band {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .home-page .review-band .rating {
+    border-left: none;
+    border-top: 1px solid var(--home-border);
+    padding-top: 12px;
+  }
+
+  .home-page .signature-card-content,
+  .home-page .destination-card-content {
+    padding: 20px;
+  }
+
+  /* Journey planner */
+
+  .design-page .journey {
+    padding-inline: 12px;
+  }
+
+  .design-page .journey-form-card {
+    padding: 20px 14px;
+    border-radius: 16px;
+  }
+
+  .design-page .journey-stepper {
+    gap: 4px;
+  }
+
+  .design-page .journey-stepper li small {
+    font-size: 10px;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+
+  .design-page .choice-grid,
+  .design-page .field-row,
+  .design-page .hotel-choice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .design-page .form-buttons {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .design-page .journey-form-card .form-buttons button {
+    flex: 1 1 120px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+  }
+
+  .design-page #send {
+    flex-basis: 100%;
+  }
+
+  .design-page #result {
+    overflow-wrap: anywhere;
+  }
+
+  /* Operator dashboard */
+
+  .operator-page .operator-main {
+    padding-inline: 12px;
+  }
+
+  .operator-page .operator-stat {
+    min-height: 120px;
+    padding: 14px;
+  }
+
+  .operator-page .operator-stat p {
+    max-width: none;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
+
+  .operator-page .operator-stat strong {
+    font-size: 28px;
+  }
+
+  .operator-page .welcome-stamp {
+    display: none;
+  }
+
+  .operator-page .operator-form,
+  .operator-page .quote-decision-actions,
+  .operator-page .decision-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operator-page .operator-form button {
+    grid-column: auto;
+    width: 100%;
+  }
+
+  .operator-page .quote-decision-actions label {
+    grid-column: auto;
+  }
+
+  .operator-page .quote-decision-actions button {
+    width: 100%;
+  }
+
+  .operator-page .journey-list .journey-row {
+    flex-wrap: wrap;
+  }
+
+  .operator-page .journey-list .journey-row-main {
+    flex: 1 1 160px;
+  }
+
+  .operator-page .journey-list .journey-row-action {
+    flex: 1 1 100%;
+  }
+
+  .operator-page .journey-list .journey-review-button {
+    width: 100%;
+    max-width: none;
+    font-size: 12px;
+  }
+
+  /* Inquiry dialog */
+
+  .tour-inquiry-panel {
+    padding: 22px 16px;
+  }
+
+  .tour-inquiry-panel .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tour-inquiry-panel .tour-inquiry-actions button {
+    width: 100%;
+  }
+
+  /* Floating contact button */
+
+  .home-page .whatsapp,
+  .design-page .whatsapp {
+    right: 12px;
+    bottom: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: calc(100% - 24px);
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.4;
+    z-index: 10;
+  }
+
+  .home-page,
+  .design-page {
+    padding-bottom: 65px;
+  }
+
+}
+
+/* ========================================
+   Very small phones
+======================================== */
+
+@media (max-width: 360px) {
+
+  .home-page .hero-content h1 {
+    font-size: 34px;
+  }
+
+  .design-page .journey-form-card {
+    padding: 18px 12px;
+  }
+
+  .operator-page .operator-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operator-page .quote-trip-summary,
+  .operator-page .breakdown-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operator-page .operator-widget {
+    padding: 14px;
+  }
+
+}
+
+/* ========================================
+   Touch device interaction
+======================================== */
+
+@media (hover: none) {
+
+  .home-page .catalog-card:hover,
+  .home-page .signature-card:hover,
+  .design-page .choice:hover,
+  .design-page .hotel-choice:hover {
+    transform: none;
+  }
+
+}
+
+/* ========================================
+   Reduced motion
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .home-page *,
+  .design-page *,
+  .operator-page * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+
+}
