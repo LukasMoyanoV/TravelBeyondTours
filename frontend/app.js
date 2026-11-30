@@ -59,6 +59,7 @@ const signatureExperiences = [
 ];
 
 let current = 0;
+let journeySubmitting = false;
 let currentLanguage = "en";
 let whatsappNumber = "";
 
@@ -235,6 +236,17 @@ function validateCurrentStep() {
     showValidationMessage(text("destinationRequired"));
     return false;
   }
+  if (current === 0 && selectedDestinations().length > 8) {
+    showValidationMessage(text("destinationLimit"));
+    return false;
+  }
+  if (current === 1 && travelStartDate.value && travelEndDate.value) {
+    const days = (Date.parse(travelEndDate.value) - Date.parse(travelStartDate.value)) / 86400000 + 1;
+    if (days < Number(form.elements.duration_days.value)) {
+      showValidationMessage(text("durationExceedsPeriod"));
+      return false;
+    }
+  }
   if (current === 2 && !form.querySelector('input[name="travel_motives"]:checked')) {
     showValidationMessage(text("motiveRequired"));
     return false;
@@ -393,7 +405,7 @@ if (form) {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!validateCurrentStep()) return;
+    if (journeySubmitting || current !== steps.length - 1 || !validateCurrentStep()) return;
 
     const formData = new FormData(form);
     const data = Object.fromEntries(formData.entries());
@@ -412,6 +424,10 @@ if (form) {
     delete data.hotel_options;
     data.consent = data.consent === "true";
 
+    journeySubmitting = true;
+    form.setAttribute("aria-busy", "true");
+    back.disabled = true;
+    next.disabled = true;
     send.disabled = true;
     send.textContent = text("sending");
     result.replaceChildren();
@@ -444,6 +460,10 @@ if (form) {
     } catch (error) {
       showValidationMessage(error.message || text("requestError"));
     } finally {
+      journeySubmitting = false;
+      form.setAttribute("aria-busy", "false");
+      back.disabled = false;
+      next.disabled = false;
       send.disabled = false;
       updateStep();
     }
@@ -472,7 +492,7 @@ if (tourInquiryDialog && tourInquiryForm) {
       "[data-inquire-tour]"
     );
 
-    if (!button) return;
+    if (!button || tourInquirySubmit.disabled) return;
 
     const tourName = button.dataset.inquireTour;
 
@@ -509,13 +529,17 @@ if (tourInquiryDialog && tourInquiryForm) {
   // Close dialog
 
   closeButton?.addEventListener("click", () => {
-    tourInquiryDialog.close();
+    if (!tourInquirySubmit.disabled) tourInquiryDialog.close();
+  });
+
+  tourInquiryDialog.addEventListener("cancel", event => {
+    if (tourInquirySubmit.disabled) event.preventDefault();
   });
 
   // Close when clicking outside
 
   tourInquiryDialog.addEventListener("click", (event) => {
-    if (event.target === tourInquiryDialog) {
+    if (event.target === tourInquiryDialog && !tourInquirySubmit.disabled) {
       tourInquiryDialog.close();
     }
   });
@@ -560,6 +584,8 @@ if (tourInquiryDialog && tourInquiryForm) {
       data.language = currentLanguage;
 
       tourInquirySubmit.disabled = true;
+      if (closeButton) closeButton.disabled = true;
+      tourInquiryForm.setAttribute("aria-busy", "true");
 
       tourInquirySubmit.textContent =
         text("tourInquirySending");
@@ -593,6 +619,8 @@ if (tourInquiryDialog && tourInquiryForm) {
         tourInquiryError.hidden = false;
 
       } finally {
+        if (closeButton) closeButton.disabled = false;
+        tourInquiryForm.setAttribute("aria-busy", "false");
         tourInquirySubmit.disabled = false;
 
         tourInquirySubmit.textContent =

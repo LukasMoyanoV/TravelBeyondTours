@@ -73,7 +73,7 @@ def list_quote_history(db: Session):
 
 
 def adjust_quote_price(quote_id: int, data: QuotePriceUpdate, db: Session, username: str):
-    quote = db.query(Quote).filter(Quote.id == quote_id).first()
+    quote = db.query(Quote).filter(Quote.id == quote_id).with_for_update().first()
     if not quote:
         raise NotFoundError('Cotización no encontrada.')
     if quote.status != "PENDING_HITL":
@@ -116,7 +116,7 @@ def adjust_quote_price(quote_id: int, data: QuotePriceUpdate, db: Session, usern
 
 
 def decide_quote(quote_id: int, data: ApprovalRequest, db: Session, username: str):
-    quote = db.query(Quote).filter(Quote.id == quote_id).first()
+    quote = db.query(Quote).filter(Quote.id == quote_id).with_for_update().first()
     if not quote:
         raise NotFoundError('Cotización no encontrada.')
     if quote.status != "PENDING_HITL":

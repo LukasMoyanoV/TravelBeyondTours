@@ -16,12 +16,13 @@ def _validate_travel_period(value: str) -> str:
     value = value.strip()
     parsed_dates = []
     for pattern, date_format in _DATE_PATTERNS:
-        for match in pattern.findall(value):
+        for match in pattern.finditer(value):
             try:
-                parsed_dates.append(datetime.strptime(match, date_format).date())
+                parsed_dates.append((match.start(), datetime.strptime(match.group(), date_format).date()))
             except ValueError as exc:
                 raise ValueError("La fecha indicada no es válida.") from exc
 
+    parsed_dates = [item[1] for item in sorted(parsed_dates)]
     if len(parsed_dates) > 2:
         raise ValueError("Indica una fecha o un rango de hasta dos fechas.")
     if any(travel_date < date.today() for travel_date in parsed_dates):
@@ -64,27 +65,29 @@ class JourneyRequest(BaseModel):
         if not isinstance(values, dict):
             return values
         values = values.copy()
-        if not values.get("destinations") and values.get("destination"):
+        if not values.get("destinations") and isinstance(values.get("destination"), str):
             values["destinations"] = [
                 item.strip()
                 for item in values["destination"].split(",")
                 if item.strip()
             ]
-        if not values.get("destination") and values.get("destinations"):
+        if not values.get("destination") and isinstance(values.get("destinations"), list) and all(isinstance(item, str) for item in values["destinations"]):
             values["destination"] = ", ".join(values["destinations"])
-        if not values.get("travel_motives") and values.get("travel_style"):
+        if not values.get("travel_motives") and isinstance(values.get("travel_style"), str):
             values["travel_motives"] = [
                 item.strip()
                 for item in values["travel_style"].split(",")
                 if item.strip()
             ]
-        if not values.get("travel_style") and values.get("travel_motives"):
+        if not values.get("travel_style") and isinstance(values.get("travel_motives"), list) and all(isinstance(item, str) for item in values["travel_motives"]):
             values["travel_style"] = ", ".join(values["travel_motives"])
         if not values.get("first_name") and values.get("name"):
+            if not isinstance(values["name"], str) or not values["name"].strip():
+                raise ValueError("El nombre no puede estar vacío.")
             names = values["name"].strip().split(maxsplit=1)
             values["first_name"] = names[0]
             values.setdefault("last_name", names[1] if len(names) > 1 else "Guest")
-        if not values.get("name") and values.get("first_name"):
+        if not values.get("name") and isinstance(values.get("first_name"), str) and isinstance(values.get("last_name", ""), str):
             values["name"] = " ".join(
                 item for item in (values["first_name"], values.get("last_name", ""))
                 if item
@@ -123,12 +126,34 @@ class JourneyRequest(BaseModel):
     @classmethod
     def trim_list_fields(cls, values: list[str]) -> list[str]:
         cleaned = [item.strip() for item in values if item.strip()]
-        if len(cleaned) != len(set(cleaned)):
+        if not cleaned or len(cleaned) != len(values):
+            raise ValueError("Selecciona opciones no vacías.")
+        if any(len(item) > 150 for item in cleaned) or len(", ".join(cleaned)) > 500:
+            raise ValueError("Las opciones exceden la longitud permitida.")
+        if len(cleaned) != len({item.casefold() for item in cleaned}):
             raise ValueError("No repitas opciones.")
         return cleaned
 
     @model_validator(mode="after")
     def validate_destination_selection(self):
+        if not self.first_name or not self.last_name:
+            raise ValueError("El nombre y apellido son obligatorios.")
+        if len(str(self.email)) > 254:
+            raise ValueError("El correo supera 254 caracteres.")
+        self.name = f"{self.first_name} {self.last_name}"
+        self.destination = ", ".join(self.destinations)
+        self.travel_style = ", ".join(self.travel_motives)
+        parsed = []
+        for pattern, date_format in _DATE_PATTERNS:
+            for match in pattern.finditer(self.travel_period):
+                parsed.append((match.start(), datetime.strptime(match.group(), date_format).date()))
+        parsed.sort()
+        if len(parsed) == 2:
+            window_days = (parsed[1][1] - parsed[0][1]).days + 1
+            if self.duration_days > window_days:
+                raise ValueError("La duración supera el rango de fechas.")
+        if not self.include_accommodation:
+            self.accommodation_preferences = ""
         unsure_options = {"i'm not sure yet", "not sure yet"}
         selected = {destination.casefold() for destination in self.destinations}
         if selected.intersection(unsure_options) and len(selected) > 1:
@@ -151,6 +176,13 @@ class TourInquiryRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     language: str = Field(default="en", min_length=2, max_length=20)
     consent: bool
+
+    @field_validator("email")
+    @classmethod
+    def validate_email_length(cls, value):
+        if len(str(value)) > 254:
+            raise ValueError("El correo supera 254 caracteres.")
+        return value
 
     @field_validator("first_name", "last_name", "tour_name", "language")
     @classmethod
@@ -206,7 +238,10 @@ class QuotePriceUpdate(BaseModel):
     @field_validator("reason")
     @classmethod
     def clean_reason(cls, value: str) -> str:
-        return _clean_plain_text(value)
+        cleaned = _clean_plain_text(value)
+        if len(cleaned) < 3:
+            raise ValueError("El motivo debe tener al menos 3 caracteres.")
+        return cleaned
 
 
 class OperatorLogin(BaseModel):

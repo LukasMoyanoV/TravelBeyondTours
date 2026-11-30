@@ -1,0 +1,3 @@
+/* Prevent accidental repeat interactions and preserve visible errors. */
+#journey-form[aria-busy="true"] button,#tour-inquiry-form[aria-busy="true"] button {cursor:wait}
+#tour-inquiry-close:disabled {opacity:.65;cursor:wait}

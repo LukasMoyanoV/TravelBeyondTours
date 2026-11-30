@@ -12,7 +12,7 @@ from ..schemas import PaymentRequest
 
 
 def prepare_demo_payment(data: PaymentRequest, db: Session, username: str):
-    quote = db.query(Quote).filter(Quote.id == data.quote_id).first()
+    quote = db.query(Quote).filter(Quote.id == data.quote_id).with_for_update().first()
     if not quote:
         raise NotFoundError('Cotización no encontrada.')
     if quote.status != "APPROVED":
