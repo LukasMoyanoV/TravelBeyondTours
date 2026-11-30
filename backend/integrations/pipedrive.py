@@ -6,7 +6,7 @@ import httpx
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 
-from .models import IntegrationEvent, Quote, TravelRequest
+from ..models import IntegrationEvent, Quote, TravelRequest
 
 load_dotenv()
 
@@ -76,7 +76,7 @@ class PipedriveClient:
         result = self._request("POST", "/deals", deal)
         return int(result["id"])
 
-    
+
     def update_deal_status(
         self,
         deal_id: int,
@@ -205,7 +205,7 @@ def sync_journey_to_pipedrive(
         return _set_sync_error(
             db, request, quote, "create_person_and_deal", PipedriveError(str(exc))
         )
-    
+
 def sync_quote_status_to_pipedrive(
     db: Session,
     quote: Quote,) -> bool:
@@ -261,41 +261,3 @@ def sync_quote_status_to_pipedrive(
             "update_deal_status",
             PipedriveError(str(exc)),
         )
-
-
-def google_maps_status():
-    return {
-        "configured": bool(os.getenv("GOOGLE_MAPS_API_KEY")),
-        "provider": "Google Maps",
-    }
-
-
-def stripe_status():
-    return {
-        "configured": bool(os.getenv("STRIPE_SECRET_KEY")),
-        "provider": "Stripe",
-        "mode": "demo" if not os.getenv("STRIPE_SECRET_KEY") else "sandbox-ready",
-    }
-
-
-def pipedrive_status():
-    configured = all(
-        os.getenv(key)
-        for key in (
-            "PIPEDRIVE_API_TOKEN",
-            "PIPEDRIVE_API_BASE_URL",
-            "PIPEDRIVE_SOURCE_LABEL_ID",
-        )
-    )
-    return {
-        "configured": bool(configured),
-        "provider": "Pipedrive",
-        "mode": "sandbox" if configured else "pending-configuration",
-    }
-
-
-def whatsapp_status():
-    return {
-        "configured": bool(os.getenv("WHATSAPP_PHONE_NUMBER")),
-        "provider": "WhatsApp Business",
-    }
