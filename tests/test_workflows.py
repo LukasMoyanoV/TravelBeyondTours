@@ -884,5 +884,80 @@ class ProjectWorkflowTests(unittest.TestCase):
 
 
 
+    # Final release coverage: management, catalog and input validation.
+    def test_manual_quote_creation_is_protected_and_single(self):
+        customer = Customer(name="Cliente prueba", email="manual@example.com", language="es")
+        self.db.add(customer)
+        self.db.flush()
+        request = TravelRequest(customer_id=customer.id, destination="Atacama", destinations=["Atacama"],
+                                travel_style="Nature", travel_motives=["Nature"],
+                                start_date="Verano 2027", travel_period="Verano 2027",
+                                duration_days=5, travelers=2, language="es", consent=True,
+                                status="PENDING_MANUAL_QUOTE", integration_sync_status="pending")
+        self.db.add(request)
+        self.db.commit()
+        rid = request.id
+        url = f"/api/operator/requests/{rid}/manual-quote"
+        payload = {"net_amount": "1000.00", "margin": "200.00", "taxes": "120.00", "currency": "USD", "reason": "Cotización de prueba"}
+        self.assertEqual(self.client.post(url, json=payload).status_code, 401)
+        self._login()
+        result = self.client.post(url, json=payload)
+        self.assertEqual(result.status_code, 201, result.text)
+        self.assertEqual(result.json()["total"], "1320.00")
+        self.assertTrue(result.json()["is_demo"])
+        self.assertEqual(result.json()["status"], "PENDING_HITL")
+        qid = result.json()["quote_id"]
+        self.assertEqual(self.client.post(url, json=payload).status_code, 409)
+        self.db.expire_all()
+        quote = self.db.query(Quote).filter_by(id=qid).one()
+        self.assertIsNone(quote.tariff_id)
+        self.assertEqual(quote.total, Decimal("1320.00"))
+        self.assertEqual(quote.breakdown["manual_created_by"], "test-operator")
+        self.assertEqual(self.client.post("/api/operator/payments", json={"quote_id": qid, "amount": "100.00"}).status_code, 409)
+        approved = self.client.post(f"/api/operator/quotes/{qid}/approval", json={"approved": True})
+        self.assertEqual(approved.status_code, 200, approved.text)
+        payment = self.client.post("/api/operator/payments", json={"quote_id": qid, "amount": "100.00"})
+        self.assertEqual(payment.status_code, 201, payment.text)
+        self.assertEqual(self.client.post("/api/operator/payments", json={"quote_id": qid, "amount": "100.00"}).status_code, 409)
+        self.assertEqual(self.client.get("/api/operator/payments").json()[0]["provider"], "DEMO")
+
+    def test_catalog_operator_publish_edit_archive(self):
+        url = "/api/operator/catalog"
+        payload = {"name": "Tour de prueba", "destination": "Atacama", "category": "Nature", "description": "Prueba",
+                   "duration_days": 2, "is_active": True, "translations": {"en": {"name": "Test tour", "description": "Test"}},
+                   "itinerary": [{"day": 1, "title": "Llegada", "description": "Prueba"}]}
+        self.assertEqual(self.client.get(url).status_code, 401)
+        self.assertEqual(self.client.post(url, json=payload).status_code, 401)
+        self._login()
+        created = self.client.post(url, json=payload)
+        self.assertEqual(created.status_code, 201, created.text)
+        tid = created.json()["id"]
+        public = self.client.get(f"/api/tours/{tid}")
+        self.assertEqual(public.status_code, 200)
+        self.assertEqual(public.json()["translations"]["en"]["name"], "Test tour")
+        self.assertEqual(len(public.json()["itinerary"]), 1)
+        invalid = {**payload, "itinerary": [{"day": 3, "title": "Invalid"}]}
+        self.assertEqual(self.client.patch(f"{url}/{tid}", json=invalid).status_code, 422)
+        archived = self.client.patch(f"{url}/{tid}", json={**payload, "is_active": False})
+        self.assertEqual(archived.status_code, 200, archived.text)
+        self.assertEqual(self.client.get(f"/api/tours/{tid}").status_code, 404)
+        self.assertNotIn(tid, [tour["id"] for tour in self.client.get("/api/tours").json()])
+        self.assertIn(tid, [tour["id"] for tour in self.client.get(url).json()])
+
+    def test_form_rejects_blank_duplicate_and_inconsistent_period(self):
+        start = date.today() + timedelta(days=30)
+        end = start + timedelta(days=2)
+        payload = {"first_name": "Cliente", "last_name": "Prueba", "email": "test@example.com",
+                   "destinations": ["Patagonia"], "travel_motives": ["Nature"], "travelers": 2,
+                   "duration_days": 3, "travel_period": f"{start.isoformat()} to {end.isoformat()}", "consent": True}
+        for invalid in [{"first_name": "   "}, {"destinations": ["   "]},
+                        {"destinations": ["Patagonia", "patagonia"]}, {"duration_days": 4},
+                        {"destinations": [123]}, {"travel_motives": ["  "]}]:
+            with self.subTest(invalid=invalid):
+                result = self.client.post("/api/journey", json={**payload, **invalid})
+                self.assertEqual(result.status_code, 422, result.text)
+        self.assertEqual(self.db.query(TravelRequest).count(), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
