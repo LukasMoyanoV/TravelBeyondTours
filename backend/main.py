@@ -26,6 +26,15 @@ from .integrations import (
     sync_quote_status_to_pipedrive,
     whatsapp_status,
 )
+from fastapi.responses import JSONResponse
+
+from .exceptions import (
+    DomainError,
+    NotFoundError,
+    ConflictError,
+    BusinessValidationError,
+)
+
 from .migrations import migrate_database
 from .money import decimal_json, money
 from .models import (
@@ -72,6 +81,31 @@ app = FastAPI(
     description="API modular para Design My Journey y gestión HITL.",
     lifespan=lifespan,
 )
+
+@app.exception_handler(DomainError)
+async def handle_domain_error(
+    request: Request,
+    exc: DomainError,
+):
+    status_codes = {
+        NotFoundError: 404,
+        ConflictError: 409,
+        BusinessValidationError: 422,
+    }
+
+    status_code = status_codes.get(type(exc), 500)
+
+    detail = (
+        str(exc)
+        if status_code != 500
+        else "Error interno del servidor."
+    )
+
+    return JSONResponse(
+        status_code=status_code,
+        content={"detail": detail},
+    )
+
 
 app.add_middleware(
     CORSMiddleware,

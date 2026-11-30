@@ -1,4 +1,8 @@
-from fastapi import HTTPException
+from ..exceptions import (
+    NotFoundError,
+    ConflictError,
+    BusinessValidationError,
+)
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -10,16 +14,13 @@ from ..schemas import PaymentRequest
 def prepare_demo_payment(data: PaymentRequest, db: Session, username: str):
     quote = db.query(Quote).filter(Quote.id == data.quote_id).first()
     if not quote:
-        raise HTTPException(404, "Cotización no encontrada.")
+        raise NotFoundError('Cotización no encontrada.')
     if quote.status != "APPROVED":
-        raise HTTPException(
-            409,
-            "El pago está bloqueado hasta la aprobación Human-in-the-Loop.",
-        )
+        raise ConflictError('El pago está bloqueado hasta la aprobación Human-in-the-Loop.')
     if data.amount > quote.total:
-        raise HTTPException(422, "El monto supera el total aprobado.")
+        raise BusinessValidationError('El monto supera el total aprobado.')
     if db.query(Payment).filter(Payment.quote_id == quote.id).first():
-        raise HTTPException(409, "Ya existe un pago registrado para esta cotización.")
+        raise ConflictError('Ya existe un pago registrado para esta cotización.')
 
     payment = Payment(
         quote_id=quote.id,
@@ -44,10 +45,7 @@ def prepare_demo_payment(data: PaymentRequest, db: Session, username: str):
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        raise HTTPException(
-            409,
-            "Ya existe un pago registrado para esta cotización.",
-        ) from exc
+        raise ConflictError('Ya existe un pago registrado para esta cotización.') from exc
     db.refresh(payment)
     return {
         "payment_id": payment.id,

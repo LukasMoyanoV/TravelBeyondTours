@@ -1,6 +1,10 @@
 from datetime import datetime
 
-from fastapi import HTTPException
+from ..exceptions import (
+    NotFoundError,
+    ConflictError,
+    BusinessValidationError,
+)
 from sqlalchemy.orm import Session
 
 from ..integrations import sync_quote_status_to_pipedrive
@@ -62,9 +66,9 @@ def list_quote_history(db: Session):
 def adjust_quote_price(quote_id: int, data: QuotePriceUpdate, db: Session, username: str):
     quote = db.query(Quote).filter(Quote.id == quote_id).first()
     if not quote:
-        raise HTTPException(404, "Cotización no encontrada.")
+        raise NotFoundError('Cotización no encontrada.')
     if quote.status != "PENDING_HITL":
-        raise HTTPException(409, "Solo se puede editar una cotización pendiente.")
+        raise ConflictError('Solo se puede editar una cotización pendiente.')
 
     previous_total = money(quote.total)
     quote.total = money(data.total)
@@ -105,11 +109,11 @@ def adjust_quote_price(quote_id: int, data: QuotePriceUpdate, db: Session, usern
 def decide_quote(quote_id: int, data: ApprovalRequest, db: Session, username: str):
     quote = db.query(Quote).filter(Quote.id == quote_id).first()
     if not quote:
-        raise HTTPException(404, "Cotización no encontrada.")
+        raise NotFoundError('Cotización no encontrada.')
     if quote.status != "PENDING_HITL":
-        raise HTTPException(409, "La cotización ya fue procesada.")
+        raise ConflictError('La cotización ya fue procesada.')
     if not data.approved and not data.rejection_reason:
-        raise HTTPException(422, "El motivo del rechazo es obligatorio.")
+        raise BusinessValidationError('El motivo del rechazo es obligatorio.')
 
     now = datetime.utcnow()
     if data.approved:
@@ -143,10 +147,7 @@ def retry_quote_sync(request_id: int, db: Session):
     )
 
     if not request:
-        raise HTTPException(
-            404,
-            "Solicitud no encontrada.",
-        )
+        raise NotFoundError('Solicitud no encontrada.')
 
     quote = (
         db.query(Quote)
@@ -155,10 +156,7 @@ def retry_quote_sync(request_id: int, db: Session):
     )
 
     if not quote:
-        raise HTTPException(
-            409,
-            "La solicitud aún no tiene cotización.",
-        )
+        raise ConflictError('La solicitud aún no tiene cotización.')
 
     synced = sync_quote_status_to_pipedrive(db, quote)
 

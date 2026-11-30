@@ -5,12 +5,39 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
-from urllib import response
+import subprocess
+import sys
+
+from sqlalchemy import text
+from sqlalchemy.engine import make_url
 from pydantic import ValidationError
 
-_database_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-_database_file.close()
-os.environ["DATABASE_URL"] = f"sqlite:///{Path(_database_file.name).as_posix()}"
+_test_database_url = os.getenv("TEST_DATABASE_URL")
+_database_file = None
+
+if _test_database_url:
+    test_url = make_url(_test_database_url)
+
+    if (
+        test_url.get_backend_name() != "postgresql"
+        or test_url.database != "travel_beyond_test"
+        or test_url.host not in ("localhost", "127.0.0.1", "::1")
+        or test_url.query
+    ):
+        raise RuntimeError("Conexion de pruebas no permitida.")
+
+    os.environ["DATABASE_URL"] = _test_database_url
+else:
+    _database_file = tempfile.NamedTemporaryFile(
+        suffix=".db", delete=False
+    )
+    _database_file.close()
+
+    os.environ["DATABASE_URL"] = (
+        f"sqlite:///{Path(_database_file.name).as_posix()}"
+    )
+
+os.environ["APP_ENV"] = "test"
 os.environ["OPERATOR_USERNAME"] = "test-operator"
 os.environ["OPERATOR_PASSWORD"] = "test-password"
 os.environ["OPERATOR_SESSION_SECRET"] = "test-session-secret-that-is-at-least-32-chars"
@@ -42,22 +69,78 @@ from backend.services import NoTariffAvailable, calculate_quote
 class ProjectWorkflowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+
+        if _test_database_url:
+            if engine.url != make_url(_test_database_url):
+                raise RuntimeError("Conexion de pruebas incorrecta.")
+
+            with engine.connect() as connection:
+                database = connection.execute(
+                    text("SELECT current_database()")
+                ).scalar_one()
+
+                if database != "travel_beyond_test":
+                    raise RuntimeError("Base de pruebas incorrecta.")
+
+            subprocess.run(
+                [sys.executable, "-m", "alembic", "upgrade", "head"],
+                cwd=Path(__file__).resolve().parents[1],
+                check=True,
+            )
+
+        else:
+            if (
+                engine.dialect.name != "sqlite"
+                or Path(engine.url.database).resolve()
+                != Path(_database_file.name).resolve()
+            ):
+                raise RuntimeError("SQLite no es temporal.")
+
+        print("Motor de pruebas:", engine.dialect.name)
+
         cls.client = TestClient(app)
         cls.client.__enter__()
 
     @classmethod
     def tearDownClass(cls):
-        cls.client.__exit__(None, None, None)
-        engine.dispose()
-        Path(_database_file.name).unlink(missing_ok=True)
+        try:
+            cls.client.__exit__(None, None, None)
+        finally:
+            engine.dispose()
+
+            if _database_file is not None:
+                Path(_database_file.name).unlink(missing_ok=True)
 
     def setUp(self):
         self.client.cookies.clear()
         os.environ["PIPEDRIVE_API_TOKEN"] = ""
         os.environ["PIPEDRIVE_API_BASE_URL"] = ""
         os.environ["PIPEDRIVE_SOURCE_LABEL_ID"] = ""
-        Base.metadata.drop_all(bind=engine)
-        Base.metadata.create_all(bind=engine)
+        if engine.dialect.name == "postgresql":
+
+            with engine.begin() as connection:
+
+                database = connection.execute(
+                    text("SELECT current_database()")
+                ).scalar_one()
+
+                if database != "travel_beyond_test":
+                    raise RuntimeError("Limpieza bloqueada.")
+
+                preparer = engine.dialect.identifier_preparer
+
+                tables = ", ".join(
+                    preparer.quote(table.name)
+                    for table in Base.metadata.sorted_tables
+                )
+
+                connection.execute(
+                    text(f"TRUNCATE TABLE {tables} RESTART IDENTITY")
+                )
+
+        else:
+            Base.metadata.drop_all(bind=engine)
+            Base.metadata.create_all(bind=engine)
         self.db = SessionLocal()
         self.tariff = TariffCard(
             destination="Patagonia",
@@ -698,6 +781,43 @@ class ProjectWorkflowTests(unittest.TestCase):
         self.assertEqual(request.travel_style, f"{'F' * 60}, {'G' * 60}")
         self.assertEqual(len(request.customer.name), 201)
         self.assertEqual(request.customer.country, "C" * 150)
+
+
+    def test_domain_exception_mapping(self):
+        from backend.exceptions import NotFoundError
+        from backend.services.payment_service import (
+            prepare_demo_payment,
+        )
+
+        data = PaymentRequest(
+            quote_id=999999,
+            amount="100.00",
+        )
+
+        with self.assertRaises(NotFoundError):
+            prepare_demo_payment(
+                data,
+                self.db,
+                "test-operator",
+            )
+
+        self._login()
+
+        response = self.client.post(
+            "/api/operator/payments",
+            json={
+                "quote_id": 999999,
+                "amount": "100.00",
+            },
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        self.assertEqual(
+            response.json(),
+            {"detail": "Cotización no encontrada."},
+        )
+
 
 
 
