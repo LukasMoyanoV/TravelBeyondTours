@@ -207,6 +207,44 @@ class ProjectWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200, response.text)
 
+    def test_catalog_avoids_n_plus_one_queries(self):
+        from sqlalchemy import event
+
+        for number in range(5):
+            self.db.add(
+                Tour(
+                    name=f"Tour Test {number}",
+                    destination="Patagonia",
+                    category="Adventure",
+                    base_price=1000,
+                    duration_days=5,
+                )
+            )
+        self.db.commit()
+
+        queries = []
+
+        def count_queries(
+            conn,
+            cursor,
+            statement,
+            parameters,
+            context,
+            executemany,
+        ):
+            if statement.lstrip().upper().startswith("SELECT"):
+                queries.append(statement)
+
+        event.listen(engine, "before_cursor_execute", count_queries)
+        try:
+            response = self.client.get("/api/tours")
+        finally:
+            event.remove(engine, "before_cursor_execute", count_queries)
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(len(response.json()), 5)
+        self.assertEqual(len(queries), 2)
+
     def test_operator_username_change_invalidates_existing_session(self):
         self._login()
         os.environ["OPERATOR_USERNAME"] = "new-operator"

@@ -5,7 +5,7 @@ from ..exceptions import (
     ConflictError,
     BusinessValidationError,
 )
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from ..integrations import sync_quote_status_to_pipedrive
 from ..money import decimal_json, money
@@ -46,6 +46,10 @@ def _quote_dict(quote: Quote):
 def list_pending_quotes(db: Session):
     quotes = (
         db.query(Quote)
+        .options(
+            joinedload(Quote.request)
+            .joinedload(TravelRequest.customer)
+        )
         .filter(Quote.status == "PENDING_HITL")
         .order_by(Quote.created_at.asc())
         .all()
@@ -56,6 +60,10 @@ def list_pending_quotes(db: Session):
 def list_quote_history(db: Session):
     quotes = (
         db.query(Quote)
+        .options(
+            joinedload(Quote.request)
+            .joinedload(TravelRequest.customer)
+        )
         .filter(Quote.status.in_(["APPROVED", "REJECTED"]))
         .order_by(Quote.created_at.desc())
         .all()

@@ -26,8 +26,10 @@ def _tour_price(db: Session, tour: Tour):
             TariffCard.destination == tour.destination,
             TariffCard.travel_style == "*",
         )
-        .order_by(TariffCard.public_rate.asc())
-        .first()
+        .order_by(
+    TariffCard.public_rate.asc(),
+    TariffCard.id.asc(),
+)
     )
     if not tariff:
         return {"base_price": None, "price_is_demo": None}
@@ -63,9 +65,44 @@ def public_config():
     return {"whatsapp_phone_number": phone_number or None}
 
 
+
 @router.get("/api/tours")
 def get_tours(db: Session = Depends(get_db)):
     tours = db.query(Tour).all()
+
+    if not tours:
+        return []
+
+    destinations = {
+        tour.destination for tour in tours
+    }
+
+    tariffs = (
+        db.query(TariffCard)
+        .filter(
+            TariffCard.active.is_(True),
+            TariffCard.destination.in_(destinations),
+            TariffCard.travel_style == "*",
+        )
+        .order_by(
+            TariffCard.public_rate.asc(),
+            TariffCard.id.asc(),
+        )
+        .all()
+    )
+
+    prices = {}
+
+    for tariff in tariffs:
+        if tariff.destination not in prices:
+            prices[tariff.destination] = {
+                "base_price": decimal_json(
+                    tariff.public_rate
+                ),
+                "price_is_demo": tariff.is_demo,
+                "currency": tariff.currency,
+            }
+
     return [
         {
             "id": tour.id,
@@ -73,7 +110,13 @@ def get_tours(db: Session = Depends(get_db)):
             "destination": tour.destination,
             "category": tour.category,
             "description": tour.description,
-            **_tour_price(db, tour),
+            **prices.get(
+                tour.destination,
+                {
+                    "base_price": None,
+                    "price_is_demo": None,
+                },
+            ),
             "duration_days": tour.duration_days,
             "image_url": tour.image_url,
         }

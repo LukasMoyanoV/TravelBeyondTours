@@ -1,10 +1,8 @@
 from ..config import get_setting
 
-import os
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from ..auth import (
     SESSION_COOKIE,
@@ -15,12 +13,8 @@ from ..auth import (
     require_operator,
 )
 from ..database import get_db
-from ..integrations import sync_quote_status_to_pipedrive
-from ..money import decimal_json, money
 from ..models import (
     IntegrationEvent,
-    Quote,
-    QuoteAdjustment,
     TourInquiry,
     TravelRequest,
 )
@@ -95,6 +89,9 @@ def pending_manual_requests(
 ):
     requests = (
         db.query(TravelRequest)
+        .options(
+            joinedload(TravelRequest.customer)
+        )
         .filter(
             TravelRequest.status == "PENDING_MANUAL_QUOTE"
         )
