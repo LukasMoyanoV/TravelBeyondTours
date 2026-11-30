@@ -1,43 +1,76 @@
 # Travel Beyond Tours
 
-Prototipo web para catálogo de tours, solicitudes de viaje y aprobación humana
-(HITL) de cotizaciones.
+Prototipo académico web para catálogo de tours, solicitudes de viaje personalizadas (Design My Journey) y revisión humana (Human-in-the-Loop, HITL) de cotizaciones. El alcance actual es una ejecución local; los precios y pagos de demostración no corresponden a operaciones comerciales reales.
 
-Para instalar el proyecto desde cero y colaborar en equipo, consulta la
-[guía para colaboradores](docs/GUIA_PARA_COLABORADORES.md).
+- [Guía para colaboradores](docs/GUIA_PARA_COLABORADORES.md)
+- [Arquitectura y vistas 4+1](docs/ARQUITECTURA.md)
+- [Correspondencia con requisitos](docs/IMPLEMENTACION.md)
+- [Contrato de API](docs/API.md)
 
-## Stack y estructura
+## Tecnologías y estructura
 
-- Backend: Python 3.11, FastAPI y SQLAlchemy.
-- Base de datos local: SQLite (`travel_beyond.db`).
-- Frontend: HTML, CSS y JavaScript servido por FastAPI; experiencia pública en
-  inglés, español y portugués.
-- Archivos principales: `backend/main.py`, `backend/models.py`,
-  `backend/services.py`, `frontend/index.html` y `frontend/operator.html`.
+- Python 3.11, FastAPI, Pydantic, SQLAlchemy y Uvicorn.
+- PostgreSQL como motor principal; Alembic para versionar el esquema. SQLite como alternativa explícita de desarrollo y pruebas.
+- HTML, CSS y JavaScript, con experiencia pública en inglés, español y portugués. Mapa con Leaflet y OpenStreetMap.
+- Pipedrive mediante HTTP desde el backend; WhatsApp mediante enlace configurable. Stripe no procesa cobros: el pago actual es DEMO.
+
+```text
+backend/
+  main.py           # Inicialización, middleware y routers
+  config.py         # Configuración explícita y variables de entorno
+  auth.py           # Autenticación y sesiones de operador
+  exceptions.py     # Errores de dominio
+  database.py       # Motor y sesiones SQLAlchemy
+  models.py         # Entidades persistentes
+  schemas.py        # Validación Pydantic
+  money.py          # Precisión monetaria
+  migrations.py     # Comprobación de esquema y compatibilidad SQLite
+  routers/          # API pública, solicitudes, operador y pagos
+  services/         # Cotización, solicitudes, HITL y pagos DEMO
+  integrations/     # Pipedrive y estado de configuración
+frontend/           # Sitio, asistente y panel operador
+migrations/         # Revisiones Alembic
+scripts/            # Auditorías y validaciones
+tests/              # Pruebas de flujos
+docs/               # Documentación técnica
+```
 
 ## Instalación en Windows
 
-Desde PowerShell, en la carpeta del proyecto:
+Desde la raíz del repositorio, en PowerShell:
 
 ```powershell
 uv python install 3.11
 uv venv --python 3.11 .venv
 uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Edita `.env` localmente y cambia las credenciales de operador y el secreto de
-sesión por valores propios. No compartas ni subas ese archivo. La migración
-aditiva de SQLite se ejecuta al iniciar y conserva los registros existentes.
+Instala e inicia PostgreSQL y crea una base local `travel_beyond` cuyo propietario sea el usuario de aplicación `travel_app`, o configura una base local equivalente. No utilices una base de producción. Edita `.env` con tus credenciales reales; la contraseña de ejemplo debe reemplazarse y los caracteres especiales de la URL deben codificarse. Configura el operador y un secreto de sesión aleatorio de al menos 32 caracteres. No publiques `.env`.
 
-Carga el catálogo de prueba de Sudamérica y sus tarifas **DEMO** explícitamente:
+```dotenv
+APP_ENV=development
+DATABASE_URL=postgresql+psycopg://travel_app:CHANGE_ME@localhost:5432/travel_beyond
+```
+
+Las variables del proceso tienen prioridad sobre `.env`. `DATABASE_URL` es obligatoria: no hay fallback automático a SQLite.
+
+Comprueba el destino sin mostrar credenciales y aplica las migraciones solo después de confirmar que es tu base local prevista (respalda primero si contiene datos):
+
+```powershell
+.\.venv\Scripts\python.exe -c "from backend.database import engine; print(engine.dialect.name, engine.url.database)"
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m alembic current
+.\.venv\Scripts\python.exe -m alembic check
+```
+
+Para SQLite, selecciona explícitamente `DATABASE_URL=sqlite:///./travel_beyond.db` en `.env` y elimina cualquier variable de proceso que lo sobreescriba. El arranque aplica la lógica de creación y actualización aditiva SQLite; no ejecutes las revisiones PostgreSQL sobre SQLite.
+
+Carga datos de ejemplo únicamente en una base de desarrollo dedicada. El comando puede actualizar registros DEMO existentes:
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.seed_demo_data
 ```
-
-Los precios DEMO son valores ilustrativos, no tarifas comerciales. Reemplázalos
-por tarifas netas/públicas reales y sus temporadas antes de cotizar a clientes.
 
 Inicia el servidor:
 
@@ -45,64 +78,36 @@ Inicia el servidor:
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-- Web: <http://127.0.0.1:8000>
-- Diseño del viaje: <http://127.0.0.1:8000/design.html>
-- Panel operador: <http://127.0.0.1:8000/operator.html>
+- Sitio: <http://127.0.0.1:8000>
+- Asistente: <http://127.0.0.1:8000/design.html>
+- Operador: <http://127.0.0.1:8000/operator.html>
 - API interactiva: <http://127.0.0.1:8000/docs>
 
-La portada muestra los destinos; al elegir “Plan a trip here” se abre el
-asistente de diseño en `/design.html` con el destino seleccionado. El asistente
-permite seleccionar fechas de inicio y regreso en el calendario, además de la
-duración, viajeros, intereses, alojamiento y datos de contacto. El panel del
-operador usa una dirección separada y requiere inicio de sesión.
+La configuración de VS Code Travel Beyond Tours permite iniciar el backend y el navegador con F5 una vez configurado el entorno.
 
-La configuración de VS Code **Travel Beyond Tours** también inicia el backend
-antes de abrir Chrome con F5; requiere `.venv` y `.env` configurados.
+## Configuración y seguridad
 
-## Variables locales
+`OPERATOR_USERNAME`, `OPERATOR_PASSWORD` y `OPERATOR_SESSION_SECRET` habilitan la autenticación. La cookie de sesión es HttpOnly y SameSite Strict; en `APP_ENV=production` requiere HTTPS. `CORS_ORIGINS` enumera orígenes permitidos sin comodines.
 
-`OPERATOR_USERNAME`, `OPERATOR_PASSWORD` y `OPERATOR_SESSION_SECRET` habilitan
-el acceso al panel. El secreto de sesión debe tener al menos 32 caracteres.
-La sesión se guarda en una cookie HttpOnly y SameSite Strict; en `APP_ENV=production`
-la cookie también requiere HTTPS.
+Pipedrive requiere `PIPEDRIVE_API_TOKEN`, `PIPEDRIVE_API_BASE_URL` (API v2 de la cuenta de pruebas) y `PIPEDRIVE_SOURCE_LABEL_ID`. Opcionalmente, `PIPEDRIVE_NEW_STAGE_ID` y `PIPEDRIVE_APPROVED_STAGE_ID`. Usa una cuenta de pruebas. Si falla la sincronización, se conserva la solicitud y el operador puede reintentarla.
 
-`CORS_ORIGINS` contiene únicamente orígenes permitidos, separados por comas. El
-valor de desarrollo inicial corresponde a la aplicación local.
+`WHATSAPP_PHONE_NUMBER` configura enlaces de contacto. `GOOGLE_MAPS_API_KEY` y `STRIPE_SECRET_KEY` se consultan como estado de configuración; su presencia no demuestra conectividad ni procesamiento real. `PRIVACY_NOTICE_VERSION` identifica el consentimiento provisional, pendiente de revisión legal antes de recopilar datos reales.
 
-Para Pipedrive, usa credenciales de una cuenta de prueba y configura en `.env`:
+## Flujos de negocio
 
-- `PIPEDRIVE_API_BASE_URL`: URL de API de la cuenta de prueba, terminada en `/api/v2`.
-- `PIPEDRIVE_API_TOKEN`: token privado del backend.
-- `PIPEDRIVE_SOURCE_LABEL_ID`: ID de la etiqueta creada en Pipedrive como
-  **Design My Journey**.
-- Opcionalmente, `PIPEDRIVE_NEW_STAGE_ID` y `PIPEDRIVE_APPROVED_STAGE_ID`.
-
-La API nunca devuelve el token. Si Pipedrive falla, la solicitud permanece
-guardada, el evento queda registrado y puede reintentarse desde el endpoint
-protegido `POST /api/operator/requests/{request_id}/pipedrive-retry`.
-
-Configura `WHATSAPP_PHONE_NUMBER` con el número internacional de la empresa para
-mostrar enlaces con mensaje precargado. Si está vacío, el enlace no aparece.
-
-El aviso de privacidad y la versión de consentimiento son provisionales y deben
-ser revisados por el responsable legal antes de recopilar datos reales.
-
-## Flujos y protecciones
-
-- Una solicitud requiere correo válido, período de viaje, al menos un viajero y
-  consentimiento explícito.
-- La cotización usa una ficha tarifaria de la base de datos y guarda desglose,
-  temporada, versión de regla y marca DEMO.
-- Los endpoints del operador requieren sesión autenticada.
-- El operador puede cambiar el precio con motivo auditado, aprobar o rechazar
-  (el rechazo exige motivo) y consultar historial.
-- No se crea pago si la cotización no está aprobada, el monto supera el total o
-  ya existe un pago para esa cotización.
-- Los pagos siguen en modo DEMO; no se cobra dinero ni se conecta Stripe todavía.
-- `.env`, `.venv` y `travel_beyond.db` están excluidos por `.gitignore`.
+- Las solicitudes requieren datos válidos y consentimiento explícito. Si no hay tarifa aplicable, se guardan como `PENDING_MANUAL_QUOTE` para revisión del operador.
+- Las cotizaciones calculadas permanecen en `PENDING_HITL`; los importes internos no se exponen en la respuesta pública de solicitud.
+- El operador puede ajustar el total con auditoría, aprobar o rechazar con motivo, revisar historial y reintentar Pipedrive. No existe todavía un endpoint para crear una cotización manual.
+- El pago DEMO se prepara únicamente para una cotización aprobada, con monto válido y una sola vez. No realiza ningún cobro.
+- `.env`, `.venv` y la base SQLite local no deben incluirse en Git.
 
 ## Pruebas
 
+La suite contiene 18 métodos de prueba en la versión revisada. SQLite usa un archivo temporal y PostgreSQL requiere una base aislada `travel_beyond_test` en localhost. La suite limpia las tablas de esa base de pruebas entre casos; nunca apuntes a datos que debas conservar.
+
 ```powershell
+Remove-Item Env:TEST_DATABASE_URL -ErrorAction SilentlyContinue
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+Consulta la guía para colaboradores para ejecutar la suite sobre PostgreSQL. Los resultados de ejecución y la revisión de respaldos deben registrarse por separado; el número de pruebas implementadas no certifica que estén aprobadas.
