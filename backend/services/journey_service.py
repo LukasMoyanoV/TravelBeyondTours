@@ -1,4 +1,5 @@
-import os
+from ..config import get_setting
+
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -59,9 +60,7 @@ def submit_journey(data: JourneyRequest, db: Session):
         language=data.language,
         consent=data.consent,
         consent_at=datetime.utcnow(),
-        consent_version=os.getenv(
-            "PRIVACY_NOTICE_VERSION", "provisional-2026-11"
-        ),
+        consent_version=get_setting('PRIVACY_NOTICE_VERSION'),
 
         status=(
             "QUOTE_PENDING_HITL"
@@ -114,9 +113,7 @@ def submit_tour_inquiry(data: TourInquiryRequest, db: Session):
         language=data.language,
         consent=data.consent,
         consent_at=datetime.utcnow(),
-        consent_version=os.getenv(
-            "PRIVACY_NOTICE_VERSION", "provisional-2026-11"
-        ),
+        consent_version=get_setting('PRIVACY_NOTICE_VERSION'),
     )
     db.add(inquiry)
     db.commit()

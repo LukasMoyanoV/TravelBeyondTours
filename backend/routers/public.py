@@ -1,4 +1,5 @@
-import os
+from ..config import get_setting
+
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -56,7 +57,7 @@ def integrations():
 def public_config():
     phone_number = "".join(
         character
-        for character in os.getenv("WHATSAPP_PHONE_NUMBER", "")
+        for character in get_setting('WHATSAPP_PHONE_NUMBER')
         if character.isdigit()
     )
     return {"whatsapp_phone_number": phone_number or None}

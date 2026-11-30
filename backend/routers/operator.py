@@ -1,3 +1,5 @@
+from ..config import get_setting
+
 import os
 from datetime import datetime
 
@@ -59,7 +61,7 @@ def operator_login(data: OperatorLogin, response: Response):
         create_session(data.username),
         max_age=SESSION_MAX_AGE_SECONDS,
         httponly=True,
-        secure=os.getenv("APP_ENV", "development").lower() == "production",
+        secure=get_setting('APP_ENV').lower() == "production",
         samesite="strict",
         path="/api/operator",
     )
@@ -75,7 +77,7 @@ def operator_logout(
         SESSION_COOKIE,
         path="/api/operator",
         httponly=True,
-        secure=os.getenv("APP_ENV", "development").lower() == "production",
+        secure=get_setting('APP_ENV').lower() == "production",
         samesite="strict",
     )
     return {"message": "Sesión cerrada."}

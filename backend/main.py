@@ -1,9 +1,7 @@
-import os
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
-from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -60,7 +58,6 @@ from .routers.operator import router as operator_router
 
 from .routers.payments import router as payments_router
 
-load_dotenv()
 
 
 @asynccontextmanager

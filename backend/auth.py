@@ -1,9 +1,10 @@
+from .config import get_setting
+
 import base64
 import binascii
 import hashlib
 import hmac
 import json
-import os
 import time
 from typing import Optional
 
@@ -14,19 +15,19 @@ SESSION_MAX_AGE_SECONDS = 8 * 60 * 60
 
 
 def _session_secret() -> str:
-    return os.getenv("OPERATOR_SESSION_SECRET", "")
+    return get_setting('OPERATOR_SESSION_SECRET')
 
 
 def credentials_configured() -> bool:
     return all(
-        os.getenv(key)
+        get_setting(key)
         for key in ("OPERATOR_USERNAME", "OPERATOR_PASSWORD", "OPERATOR_SESSION_SECRET")
     ) and len(_session_secret()) >= 32
 
 
 def authenticate_operator(username: str, password: str) -> bool:
-    expected_username = os.getenv("OPERATOR_USERNAME", "")
-    expected_password = os.getenv("OPERATOR_PASSWORD", "")
+    expected_username = get_setting('OPERATOR_USERNAME')
+    expected_password = get_setting('OPERATOR_PASSWORD')
     username_matches = hmac.compare_digest(username, expected_username or "not-configured")
     password_matches = hmac.compare_digest(password, expected_password or "not-configured")
     return credentials_configured() and username_matches and password_matches
@@ -77,17 +78,14 @@ def require_operator(request: Request) -> str:
         )
     token = request.cookies.get(SESSION_COOKIE, "")
     username = verify_session(token) if token else None
-    configured_username = os.getenv("OPERATOR_USERNAME", "")
+    configured_username = get_setting('OPERATOR_USERNAME')
     if not username or not hmac.compare_digest(username, configured_username):
         raise HTTPException(status_code=401, detail="Inicia sesión como operador.")
     return username
 
 
 def allowed_origins() -> list[str]:
-    configured = os.getenv(
-        "CORS_ORIGINS",
-        "http://127.0.0.1:8000,http://localhost:8000",
-    )
+    configured = get_setting('CORS_ORIGINS')
     origins = [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
     if not origins or "*" in origins:
         raise RuntimeError("CORS_ORIGINS debe enumerar orígenes propios, sin comodines.")

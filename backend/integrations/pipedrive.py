@@ -1,14 +1,13 @@
-import os
+from ..config import get_setting
+
 from decimal import Decimal
 from typing import Optional
 
 import httpx
-from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 
 from ..models import IntegrationEvent, Quote, TravelRequest
 
-load_dotenv()
 
 
 class PipedriveError(RuntimeError):
@@ -17,9 +16,9 @@ class PipedriveError(RuntimeError):
 
 class PipedriveClient:
     def __init__(self):
-        self.token = os.getenv("PIPEDRIVE_API_TOKEN", "")
-        self.base_url = os.getenv("PIPEDRIVE_API_BASE_URL", "").rstrip("/")
-        self.source_label_id = os.getenv("PIPEDRIVE_SOURCE_LABEL_ID", "")
+        self.token = get_setting('PIPEDRIVE_API_TOKEN')
+        self.base_url = get_setting('PIPEDRIVE_API_BASE_URL').rstrip("/")
+        self.source_label_id = get_setting('PIPEDRIVE_SOURCE_LABEL_ID')
         if not self.token or not self.base_url or not self.source_label_id:
             raise PipedriveError(
                 "Pipedrive requiere PIPEDRIVE_API_TOKEN, "
@@ -70,7 +69,7 @@ class PipedriveClient:
             "value": float(quote.total),
             "currency": quote.breakdown.get("currency", "USD"),
         }
-        new_stage_id = os.getenv("PIPEDRIVE_NEW_STAGE_ID")
+        new_stage_id = get_setting('PIPEDRIVE_NEW_STAGE_ID')
         if new_stage_id:
             deal["stage_id"] = int(new_stage_id)
         result = self._request("POST", "/deals", deal)
@@ -90,7 +89,7 @@ class PipedriveClient:
                 "value": float(total),
             }
 
-            stage_id = os.getenv("PIPEDRIVE_NEW_STAGE_ID")
+            stage_id = get_setting('PIPEDRIVE_NEW_STAGE_ID')
 
         elif quote_status == "APPROVED":
             payload = {
@@ -98,7 +97,7 @@ class PipedriveClient:
                 "value": float(total),
             }
 
-            stage_id = os.getenv("PIPEDRIVE_APPROVED_STAGE_ID")
+            stage_id = get_setting('PIPEDRIVE_APPROVED_STAGE_ID')
 
         elif quote_status == "REJECTED":
             payload = {
