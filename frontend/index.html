@@ -101,6 +101,46 @@
     <div id="signature-tour-grid" class="signature-grid"></div>
   </section>
 
+  
+<!-- Dynamic tour catalog -->
+<section id="catalog" class="home-section api-catalog">
+
+  <div class="section-heading">
+    <p class="eyebrow" data-i18n="catalogEyebrow">
+      DISCOVER SOUTH AMERICA
+    </p>
+
+    <h2 data-i18n="catalogTitle">
+      Explore our tour catalog.
+    </h2>
+
+    <p data-i18n="catalogDescription">
+      Discover available travel experiences and
+      contact our team to personalize your journey.
+    </p>
+  </div>
+
+  <p id="catalog-status"
+     class="catalog-status"
+     role="status"
+     aria-live="polite">
+  </p>
+
+  <button id="catalog-retry"
+          class="button button-teal"
+          type="button"
+          data-i18n="catalogRetry"
+          hidden>
+    Try again
+  </button>
+
+  <div id="api-tour-grid"
+       class="api-catalog-grid"
+       aria-busy="true">
+  </div>
+
+</section>
+
   <section id="destinations" class="home-section destinations-section">
     <div class="section-heading destination-heading">
       <div>
@@ -294,9 +334,12 @@
 
 <a id="whatsapp-link" class="whatsapp" target="_blank" rel="noopener" hidden data-i18n="whatsappGeneral">Contact us on WhatsApp</a>
 
+
 <script src="/translations.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/app.js"></script>
 <script src="/home-navigation.js"></script>
+<script src="/catalog.js"></script>
 </body>
 </html>
+

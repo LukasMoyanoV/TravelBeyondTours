@@ -1,0 +1,244 @@
+
+(() => {
+  "use strict";
+
+  const grid = document.getElementById("api-tour-grid");
+  const status = document.getElementById("catalog-status");
+  const retry = document.getElementById("catalog-retry");
+  const languagePicker = document.getElementById("language-picker");
+
+  if (!grid || !status || !retry) return;
+
+  let tours = [];
+  let catalogState = "loading";
+
+  function translate(key) {
+    const language = document.documentElement.lang || "en";
+    const translations = window.travelTranslations;
+
+    return (
+      translations[language]?.[key] ||
+      translations.en[key] ||
+      key
+    );
+  }
+
+  function createElement(tag, className, content) {
+    const element = document.createElement(tag);
+
+    if (className) {
+      element.className = className;
+    }
+
+    if (content !== undefined && content !== null) {
+      element.textContent = content;
+    }
+
+    return element;
+  }
+
+  function createTourCard(tour) {
+    const card = createElement("article", "catalog-card");
+
+    // Card heading
+    const header = createElement("div", "catalog-card-header");
+
+    const destination = createElement(
+      "span",
+      "catalog-destination",
+      tour.destination
+    );
+
+    const category = createElement(
+      "span",
+      "catalog-category",
+      tour.category || translate("catalogExperience")
+    );
+
+    header.append(destination, category);
+
+    // Card content
+    const body = createElement("div", "catalog-card-body");
+
+    const title = createElement(
+      "h3",
+      "catalog-card-title",
+      tour.name
+    );
+
+    const description = createElement(
+      "p",
+      "catalog-card-description",
+      tour.description || translate("catalogNoDescription")
+    );
+
+    body.append(title, description);
+
+    // Tour information
+    const information = createElement(
+      "div",
+      "catalog-information"
+    );
+
+    if (Number.isInteger(tour.duration_days) &&
+        tour.duration_days > 0) {
+
+      const duration = createElement(
+        "span",
+        "catalog-duration",
+        `${tour.duration_days} ${
+          translate(tour.duration_days === 1
+            ? "catalogDay"
+            : "days")
+        }`
+      );
+
+      information.append(duration);
+    }
+
+    const price = createElement(
+      "span",
+      "catalog-price",
+      translate("priceOnRequest")
+    );
+
+    information.append(price);
+
+    // Demo tariff warning
+    if (tour.price_is_demo === true) {
+      const demo = createElement(
+        "span",
+        "catalog-demo",
+        translate("catalogDemoTariff")
+      );
+
+      information.append(demo);
+    }
+
+    // Inquiry button
+    const button = createElement(
+      "button",
+      "button button-teal catalog-button",
+      translate("catalogInquire")
+    );
+
+    button.type = "button";
+    button.dataset.inquireTour = tour.name;
+
+    body.append(information, button);
+    card.append(header, body);
+
+    return card;
+  }
+
+  function renderCatalog() {
+    grid.replaceChildren();
+
+    grid.setAttribute(
+      "aria-busy",
+      String(catalogState === "loading")
+    );
+
+    retry.hidden = catalogState !== "error";
+    retry.disabled = catalogState === "loading";
+
+    if (catalogState === "loading") {
+      status.textContent = translate("catalogLoading");
+      return;
+    }
+
+    if (catalogState === "error") {
+      status.textContent = translate("catalogError");
+      return;
+    }
+
+    if (tours.length === 0) {
+      status.textContent = translate("catalogEmpty");
+      return;
+    }
+
+    status.textContent = translate(
+      tours.length === 1
+        ? "catalogCountSingle"
+        : "catalogCount"
+    ).replace("{count}", String(tours.length));
+
+    const fragment = document.createDocumentFragment();
+
+    tours.forEach((tour) => {
+      fragment.append(createTourCard(tour));
+    });
+
+    grid.append(fragment);
+  }
+
+  async function loadCatalog() {
+    catalogState = "loading";
+    renderCatalog();
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 10000);
+
+    try {
+      const response = await fetch("/api/tours", {
+        method: "GET",
+        headers: {
+          Accept: "application/json"
+        },
+        cache: "no-store",
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const payload = await response.json();
+
+      if (!Array.isArray(payload)) {
+        throw new Error("Invalid catalog response");
+      }
+
+      if (!payload.every((tour) =>
+        tour &&
+        Number.isInteger(tour.id) &&
+        typeof tour.name === "string" &&
+        typeof tour.destination === "string"
+      )) {
+        throw new Error("Invalid tour data");
+      }
+
+      tours = payload;
+
+      catalogState = "ready";
+
+    } catch (error) {
+      tours = [];
+      catalogState = "error";
+
+      console.warn(
+        "Could not load the tour catalog:",
+        error
+      );
+
+    } finally {
+      clearTimeout(timeout);
+      renderCatalog();
+    }
+  }
+
+  // Retry after a failed request
+  retry.addEventListener("click", loadCatalog);
+
+  // Update interface when changing language
+  languagePicker?.addEventListener("change", () => {
+    renderCatalog();
+  });
+
+  // Initial catalog loading
+  loadCatalog();
+
+})();

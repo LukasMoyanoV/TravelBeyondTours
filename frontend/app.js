@@ -430,24 +430,18 @@ if (form) {
   syncAccommodationChoices();
 }
 
+
 if (tourInquiryDialog && tourInquiryForm) {
-  const tourGrid = document.getElementById("signature-tour-grid");
   const closeButton = document.getElementById("tour-inquiry-close");
 
-  tourGrid.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-inquire-tour]");
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest(
+      "#signature-tour-grid [data-inquire-tour], " +
+      "#api-tour-grid [data-inquire-tour]"
+    );
+
     if (!button) return;
-    const tourName = button.dataset.inquireTour;
-    tourInquiryForm.elements.tour_name.value = tourName;
-    tourInquiryForm.elements.language.value = currentLanguage;
-    document.getElementById("tour-inquiry-selected").textContent = tourName;
-    tourInquirySuccess.hidden = true;
-    tourInquiryForm.hidden = false;
-    tourInquiryError.hidden = true;
-    tourInquiryError.textContent = "";
-    tourInquiryDialog.showModal();
-    document.getElementById("tour-inquiry-first-name").focus();
-  });
+
 
   closeButton.addEventListener("click", () => tourInquiryDialog.close());
   tourInquiryDialog.addEventListener("click", (event) => {

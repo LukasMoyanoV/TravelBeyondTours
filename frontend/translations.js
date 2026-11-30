@@ -720,3 +720,56 @@ window.travelTranslations = {
     whatsappDefaultMessage: "Olá, gostaria de planejar uma viagem com a Travel Beyond Tours. Encontrei vocês na página inicial."
   }
 };
+
+// Dynamic catalog translations
+
+Object.assign(window.travelTranslations.en, {
+  catalogEyebrow: "DISCOVER SOUTH AMERICA",
+  catalogTitle: "Explore our tour catalog.",
+  catalogDescription: "Discover travel experiences and contact our team to personalize your journey.",
+  catalogLoading: "Loading our tour catalog...",
+  catalogEmpty: "No tours are currently listed.",
+  catalogError: "We couldn't load the catalog. Please try again.",
+  catalogRetry: "Try again",
+  catalogExperience: "Private experience",
+  catalogNoDescription: "Contact our team for more information.",
+  catalogDay: "day",
+  catalogDemoTariff: "DEMO rate",
+  catalogInquire: "Ask about this tour",
+  catalogCountSingle: "{count} tour listed",
+  catalogCount: "{count} tours listed"
+});
+
+Object.assign(window.travelTranslations.es, {
+  catalogEyebrow: "DESCUBRE SUDAMÉRICA",
+  catalogTitle: "Explora nuestro catálogo de tours.",
+  catalogDescription: "Descubre experiencias de viaje y contacta a nuestro equipo para personalizar tu aventura.",
+  catalogLoading: "Cargando nuestro catálogo de tours...",
+  catalogEmpty: "Actualmente no hay tours publicados.",
+  catalogError: "No pudimos cargar el catálogo. Inténtalo nuevamente.",
+  catalogRetry: "Reintentar",
+  catalogExperience: "Experiencia privada",
+  catalogNoDescription: "Contacta a nuestro equipo para más información.",
+  catalogDay: "día",
+  catalogDemoTariff: "Tarifa DEMO",
+  catalogInquire: "Consultar por este tour",
+  catalogCountSingle: "{count} tour publicado",
+  catalogCount: "{count} tours publicados"
+});
+
+Object.assign(window.travelTranslations.pt, {
+  catalogEyebrow: "DESCUBRA A AMÉRICA DO SUL",
+  catalogTitle: "Explore nosso catálogo de tours.",
+  catalogDescription: "Descubra experiências de viagem e entre em contato com nossa equipe para personalizar sua jornada.",
+  catalogLoading: "Carregando nosso catálogo de tours...",
+  catalogEmpty: "Nenhum tour está publicado no momento.",
+  catalogError: "Não foi possível carregar o catálogo. Tente novamente.",
+  catalogRetry: "Tentar novamente",
+  catalogExperience: "Experiência privada",
+  catalogNoDescription: "Entre em contato com nossa equipe para mais informações.",
+  catalogDay: "dia",
+  catalogDemoTariff: "Tarifa DEMO",
+  catalogInquire: "Consultar este tour",
+  catalogCountSingle: "{count} tour publicado",
+  catalogCount: "{count} tours publicados"
+});
