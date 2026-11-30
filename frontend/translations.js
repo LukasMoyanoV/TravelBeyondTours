@@ -1,5 +1,8 @@
 window.travelTranslations = {
   en: {
+    navigationMenu: "Menu",
+    mainNavigation: "Main navigation",
+    skipToContent: "Skip to content",
     designPageTitle: "Design Your Journey",
     navTours: "Private journeys",
     navJourney: "Plan your trip",
@@ -237,6 +240,9 @@ window.travelTranslations = {
     whatsappDefaultMessage: "Hello, I'd like to plan a trip with Travel Beyond Tours. I found you on the main page."
   },
   es: {
+    navigationMenu: "Men?",
+    mainNavigation: "Navegaci?n principal",
+    skipToContent: "Saltar al contenido",
     designPageTitle: "Diseña tu viaje",
     navTours: "Viajes privados",
     navJourney: "Planifica tu viaje",
@@ -474,6 +480,9 @@ window.travelTranslations = {
     whatsappDefaultMessage: "Hola, quiero planificar un viaje con Travel Beyond Tours. Llegué desde la página principal."
   },
   pt: {
+    navigationMenu: "Menu",
+    mainNavigation: "Navega??o principal",
+    skipToContent: "Ir para o conte?do",
     designPageTitle: "Planeje sua viagem",
     navTours: "Viagens privadas",
     navJourney: "Planeje sua viagem",

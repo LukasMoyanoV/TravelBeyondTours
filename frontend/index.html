@@ -10,14 +10,31 @@
 <meta name="description" content="Private, tailor-made journeys across Chile and South America.">
 <title>Travel Beyond Tours</title>
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/home.css">
 </head>
 <body class="home-page">
+<a class="skip-link" href="#main-content"
+   data-i18n="skipToContent">
+  Skip to content
+</a>
 <header class="hero" id="top">
-  <nav aria-label="Main navigation">
+  <nav class="home-navigation"
+     aria-label="Main navigation"
+     data-i18n-aria-label="mainNavigation">
     <a class="brand" href="/">TRAVEL <span>BEYOND</span> TOURS</a>
-    <a href="#approach" data-i18n="navAbout">Our approach</a>
-    <a href="#experiences" data-i18n="navExperiences">Experiences</a>
-    <a href="#destinations" data-i18n="navDestinations">Destinations</a>
+    <button id="menu-toggle"
+            class="menu-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="nav-links"
+            data-i18n="navigationMenu">
+      Menu
+    </button>
+    <div id="nav-links" class="nav-links">
+      <a href="#approach" data-i18n="navAbout">Our approach</a>
+      <a href="#experiences" data-i18n="navExperiences">Experiences</a>
+      <a href="#destinations" data-i18n="navDestinations">Destinations</a>
+    </div>
     <a id="design-nav-link" class="nav-cta" data-design-link href="/design.html" data-i18n="navJourney">Plan your trip</a>
     <label class="language-label" for="language-picker" data-i18n="languageLabel">Language</label>
     <select id="language-picker" aria-label="Language">
@@ -41,7 +58,7 @@
   </div>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
   <section id="approach" class="home-section manifesto">
     <div class="section-heading">
       <p class="eyebrow" data-i18n="approachEyebrow">TRAVEL, ON YOUR TERMS</p>
@@ -280,5 +297,6 @@
 <script src="/translations.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="/app.js"></script>
+<script src="/home-navigation.js"></script>
 </body>
 </html>

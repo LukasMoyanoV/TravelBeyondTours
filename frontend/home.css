@@ -1,0 +1,263 @@
+
+/* Travel Beyond Tours - Homepage design system */
+
+.home-page {
+  --home-bg: #f5f4e9;
+  --home-surface: #fffdf7;
+  --home-text: #183d33;
+  --home-muted: #4f6556;
+  --home-gold: #e9b64d;
+  --home-teal: #28644f;
+  --home-border: rgba(24, 61, 51, 0.18);
+  --home-heading-font: Georgia, "Times New Roman", serif;
+  --home-body-font: Arial, Helvetica, sans-serif;
+
+  font-family: var(--home-body-font);
+  color: var(--home-text);
+  background: var(--home-bg);
+  line-height: 1.6;
+}
+
+/* Typography */
+
+.home-page .hero h1,
+.home-page h2,
+.home-page .experience-content h3 {
+  font-family: var(--home-heading-font);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.home-page .hero-content h1 {
+  color: #fffdf7;
+  font-size: clamp(42px, 6.5vw, 84px);
+  line-height: 1.06;
+}
+
+.home-page .eyebrow {
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Navigation */
+
+.home-page .home-navigation {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px 6%;
+  background: rgba(18, 51, 40, 0.95);
+  z-index: 20;
+}
+
+.home-page .home-navigation .brand {
+  color: #fffdf7;
+}
+
+.home-page .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.home-page .nav-links a {
+  color: #fffdf7;
+  text-decoration: none;
+}
+
+.home-page .nav-links a:hover {
+  color: var(--home-gold);
+}
+
+.home-page .home-navigation .nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: #183d33;
+  background: var(--home-gold);
+  border: 1px solid var(--home-gold);
+  border-radius: 28px;
+  text-align: center;
+}
+
+.home-page .menu-toggle {
+  display: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  background: transparent;
+  color: #fffdf7;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-page #language-picker {
+  min-height: 44px;
+  background: #183d33;
+  color: #fffdf7;
+}
+
+/* Buttons */
+
+.home-page .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  line-height: 1.4;
+  text-align: center;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.home-page .button-gold:hover {
+  background: #f3ca76;
+}
+
+.home-page .button-teal:hover {
+  background: #183d33;
+}
+
+/* Keyboard accessibility */
+
+.home-page :focus-visible {
+  outline: 3px solid #c38b26;
+  outline-offset: 4px;
+}
+
+.home-page .home-navigation :focus-visible {
+  outline-color: #f5d28a;
+}
+
+.home-page .skip-link {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1000;
+  padding: 12px 18px;
+  color: #183d33;
+  background: #fffdf7;
+  border-radius: 8px;
+  transform: translateY(-150%);
+}
+
+.home-page .skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Responsive navigation */
+
+@media (max-width: 1050px) {
+  .home-page .home-navigation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 12px;
+    padding: 16px 5%;
+  }
+
+  .home-page .home-navigation .brand {
+    margin: 0;
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 13px;
+  }
+
+  .home-page .menu-toggle {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .home-page #language-picker {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .home-page .home-navigation .language-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .home-page .home-navigation .nav-cta {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .home-page .nav-links {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .home-page .nav-links a {
+    display: block;
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .home-page .home-navigation.is-enhanced .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .home-page .home-navigation.is-enhanced .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #183d33;
+    padding: 8px 5% 16px;
+  }
+
+  .home-page .home-navigation.is-enhanced .nav-links.is-open {
+    display: flex;
+  }
+
+  .home-page .hero-content {
+    padding-top: 210px;
+  }
+}
+
+@media (max-width: 460px) {
+  .home-page .hero-content h1 {
+    font-size: clamp(36px, 10vw, 46px);
+  }
+
+  .home-page .hero-actions {
+    align-items: stretch;
+  }
+
+  .home-page .hero-actions .button {
+    width: 100%;
+  }
+
+  .home-page .destination-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Reduced motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .home-page *,
+  .home-page *::before,
+  .home-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
