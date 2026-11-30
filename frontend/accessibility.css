@@ -1,0 +1,186 @@
+/* ========================================
+   TRAVEL BEYOND TOURS
+   Accessibility improvements
+======================================== */
+
+/* Keyboard focus */
+
+.home-page :focus-visible,
+.design-page :focus-visible,
+.operator-page :focus-visible {
+  outline: 3px solid #28644f;
+  outline-offset: 4px;
+}
+
+.home-page .home-navigation :focus-visible,
+.home-page .site-footer :focus-visible,
+.design-page .design-header :focus-visible,
+.operator-page .operator-sidebar :focus-visible {
+  outline-color: #f5d28a;
+}
+
+/* Form control focus */
+
+.design-page input:focus-visible,
+.design-page select:focus-visible,
+.design-page textarea:focus-visible,
+.operator-page input:focus-visible,
+.tour-inquiry-panel input:focus-visible,
+.tour-inquiry-panel textarea:focus-visible {
+  outline: 3px solid #28644f;
+  outline-offset: 2px;
+}
+
+/* Skip navigation */
+
+.home-page .skip-link,
+.design-page .skip-link,
+.operator-page .skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 9999;
+  max-width: calc(100% - 24px);
+  padding: 12px 18px;
+  border: 2px solid #28644f;
+  border-radius: 8px;
+  background: #fffdf7;
+  color: #183d33;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.home-page .skip-link:focus,
+.design-page .skip-link:focus,
+.operator-page .skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Main content focus */
+
+main[tabindex="-1"]:focus,
+.step h3[tabindex="-1"]:focus {
+  outline: 3px solid #28644f;
+  outline-offset: 4px;
+}
+
+/* Readable text */
+
+.design-page .journey-form-card .step-hint,
+.design-page .journey-stepper li small,
+.design-page .hotel-choice-copy small,
+.operator-page .quote-overline,
+.operator-page .quote-extra-details,
+.operator-page .operator-stat small,
+.operator-page .event-main > small,
+.operator-page .tour-inquiry-card time,
+.catalog-image-credit {
+  color: #4f6556;
+}
+
+/* Accessible links */
+
+.design-page .consent a,
+.home-page .tour-inquiry-panel .consent a,
+.operator-page .quote-email,
+.catalog-image-credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Interactive selection */
+
+.design-page .choice:focus-within,
+.design-page .hotel-choice:focus-within {
+  outline: 3px solid #28644f;
+  outline-offset: 3px;
+}
+
+.design-page .choice.selected {
+  border-color: #28644f;
+}
+
+/* Checkbox and radio visibility */
+
+.design-page input[type="checkbox"],
+.design-page input[type="radio"],
+.tour-inquiry-panel input[type="checkbox"] {
+  min-width: 18px;
+  min-height: 18px;
+  accent-color: #28644f;
+}
+
+/* Accessible button dimensions */
+
+.home-page .catalog-button,
+.home-page .tour-inquiry-close,
+.home-page .tour-inquiry-actions button,
+.home-page .signature-link,
+.design-page .form-buttons button,
+.operator-page .operator-nav-item,
+.operator-page .operator-form button,
+.operator-page .quote-decision-actions button {
+  min-height: 44px;
+}
+
+/* Disabled controls */
+
+.home-page button:disabled,
+.design-page button:disabled,
+.operator-page button:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+/* Leaflet compatibility */
+
+.home-page #destinations-map .leaflet-tile,
+.home-page #destinations-map .leaflet-marker-icon,
+.home-page #destinations-map .leaflet-marker-shadow {
+  max-width: none !important;
+}
+
+.home-page #destinations-map .leaflet-control-zoom a {
+  min-width: 36px;
+  min-height: 36px;
+  line-height: 36px;
+}
+
+/* Status readability */
+
+.operator-page .status-badge,
+.home-page .catalog-demo,
+.design-page .demo-warning {
+  line-height: 1.5;
+}
+
+/* Screen reader utility */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Avoid unnecessary movement */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .home-page *,
+  .design-page *,
+  .operator-page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

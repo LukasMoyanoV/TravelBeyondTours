@@ -844,3 +844,20 @@ Object.assign(window.travelTranslations.pt, {
   mapCusco: "Cusco",
   mapIguazu: "Cataratas do Iguaçu"
 });
+
+// Accessibility translations
+
+Object.assign(window.travelTranslations.en, {
+  journeyStepsLabel: "Journey planning steps",
+  journeyProgressLabel: "Journey planning progress"
+});
+
+Object.assign(window.travelTranslations.es, {
+  journeyStepsLabel: "Pasos para planificar el viaje",
+  journeyProgressLabel: "Progreso de planificación del viaje"
+});
+
+Object.assign(window.travelTranslations.pt, {
+  journeyStepsLabel: "Etapas de planejamento da viagem",
+  journeyProgressLabel: "Progresso do planejamento da viagem"
+});

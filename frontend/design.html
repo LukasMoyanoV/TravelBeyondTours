@@ -6,10 +6,17 @@
 <title>Design Your Journey — Travel Beyond Tours</title>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/responsive.css">
+<link rel="stylesheet" href="/accessibility.css">
 </head>
 <body class="design-page">
+<a class="skip-link"
+   href="#main-content"
+   data-i18n="skipToContent">
+  Skip to content
+</a>
 <header class="design-header">
-  <nav aria-label="Main navigation">
+  <nav aria-label="Main navigation"
+       data-i18n-aria-label="mainNavigation">
     <a id="design-home-link" class="brand" href="/?lang=en#destinations" data-i18n="backToDestinations">← Destinations</a>
     <a href="/#signature-tours" data-i18n="navTours">Private journeys</a>
     <label class="language-label" for="language-picker" data-i18n="languageLabel">Language</label>
@@ -21,7 +28,7 @@
   </nav>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
 <section id="journey" class="journey">
   <div class="journey-heading section-title">
     <p class="eyebrow" data-i18n="journeyEyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
@@ -51,7 +58,9 @@
     </aside>
 
     <div class="journey-form-card">
-      <ol class="journey-stepper" aria-label="Journey planning steps">
+      <ol class="journey-stepper"
+          aria-label="Journey planning steps"
+          data-i18n-aria-label="journeyStepsLabel">
         <li class="is-current" data-step="0" aria-current="step"><span>01</span><small data-i18n="wizardDestination">Places</small></li>
         <li data-step="1"><span>02</span><small data-i18n="wizardTiming">When</small></li>
         <li data-step="2"><span>03</span><small data-i18n="wizardInterests">Interests</small></li>
@@ -59,7 +68,7 @@
         <li data-step="4"><span>05</span><small data-i18n="wizardContact">Contact</small></li>
       </ol>
 
-      <div class="progress" role="progressbar" aria-label="Form progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
+      <div class="progress" role="progressbar" aria-label="Form progress" data-i18n-aria-label="journeyProgressLabel" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1">
         <span id="progress"></span>
       </div>
 

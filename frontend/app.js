@@ -359,15 +359,38 @@ if (form) {
     }
   });
 
+  // Accessible journey step navigation
+
+  function focusCurrentStep() {
+    const activeStep = steps[current];
+
+    if (!activeStep) return;
+
+    const heading = activeStep.querySelector("h3");
+
+    if (heading) {
+      heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    }
+  }
+
   next.addEventListener("click", () => {
     if (!validateCurrentStep()) return;
-    current = Math.min(current + 1, steps.length - 1);
+
+    current = Math.min(
+      current + 1,
+      steps.length - 1
+    );
+
     updateStep();
+    focusCurrentStep();
   });
 
   back.addEventListener("click", () => {
     current = Math.max(current - 1, 0);
+
     updateStep();
+    focusCurrentStep();
   });
 
   form.addEventListener("submit", async (event) => {
