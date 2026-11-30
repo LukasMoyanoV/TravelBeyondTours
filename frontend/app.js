@@ -194,19 +194,26 @@ function syncDestinationChoices() {
   });
 }
 
+
 function syncAccommodationChoices() {
-  const selectedOption = form.querySelector('input[name="include_accommodation"]:checked');
-  const includeAccommodation = selectedOption?.value === "true";
+
+  const selectedOption = form.querySelector(
+    'input[name="include_accommodation"]:checked'
+  );
+
+  const includeAccommodation =
+    selectedOption?.value === "true";
+
   accommodationOptions.hidden = !includeAccommodation;
+
   if (!includeAccommodation) {
-    form.querySelectorAll('input[name="hotel_options"]').forEach((input) => {
-      input.checked = false;
-    });
+
     form.elements.accommodation_preferences.value = "";
+
   }
-  form.querySelectorAll(".hotel-choice").forEach((choice) => {
-    choice.classList.toggle("is-selected", Boolean(choice.querySelector("input")?.checked));
-  });
+
+  syncDestinationChoices();
+
 }
 
 function updateStep() {
@@ -416,11 +423,10 @@ if (form) {
     data.duration_days = Number(data.duration_days);
     data.include_accommodation = data.include_accommodation === "true";
     data.accommodation_preferences = data.include_accommodation
-      ? [...formData.getAll("hotel_options"), formData.get("accommodation_preferences")]
-        .filter(Boolean)
-        .join("; ")
-        .slice(0, 500)
-      : "";
+  ? String(
+      formData.get("accommodation_preferences") || ""
+    ).trim().slice(0, 500)
+  : "";
     delete data.hotel_options;
     data.consent = data.consent === "true";
 

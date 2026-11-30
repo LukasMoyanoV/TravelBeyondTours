@@ -870,3 +870,89 @@ Object.assign(window.travelTranslations.pt, {tourDetail:"Ver roteiro",tourBack:"
 Object.assign(window.travelTranslations.en, {destinationLimit:"Choose up to eight destinations.",durationExceedsPeriod:"The trip duration exceeds the selected date range."});
 Object.assign(window.travelTranslations.es, {destinationLimit:"Selecciona hasta ocho destinos.",durationExceedsPeriod:"La duración supera el rango de fechas seleccionado."});
 Object.assign(window.travelTranslations.pt, {destinationLimit:"Selecione até oito destinos.",durationExceedsPeriod:"A duração supera o intervalo de datas selecionado."});
+
+
+
+Object.assign(window.travelTranslations.en, {
+
+  stepAccommodation:
+    "Where would you like to stay?",
+
+  stayDescription:
+    "Tell us if you would like our team to arrange accommodation during your journey.",
+
+  stayYesTitle:
+    "Yes, include accommodation",
+
+  stayYesDescription:
+    "I would like personalized accommodation proposals.",
+
+  stayNoTitle:
+    "No, I will arrange my accommodation",
+
+  stayNoDescription:
+    "I prefer to organize my own stay.",
+
+  stayPlaceholder:
+    "Boutique hotel, double room, breakfast included...",
+
+  stayReviewNote:
+    "Our team will look for accommodation based on your destinations and preferences. Availability and prices will be confirmed later."
+
+});
+
+Object.assign(window.travelTranslations.es, {
+
+  stepAccommodation:
+    "¿Dónde te gustaría descansar?",
+
+  stayDescription:
+    "Indícanos si quieres que nuestro equipo gestione el alojamiento durante tu viaje.",
+
+  stayYesTitle:
+    "Sí, incluir alojamiento",
+
+  stayYesDescription:
+    "Quiero recibir propuestas de alojamiento personalizadas.",
+
+  stayNoTitle:
+    "No, gestionaré mi alojamiento",
+
+  stayNoDescription:
+    "Prefiero organizar mi estadía por mi cuenta.",
+
+  stayPlaceholder:
+    "Hotel boutique, habitación doble, desayuno incluido, cerca del centro...",
+
+  stayReviewNote:
+    "Nuestro equipo buscará alojamiento según tus destinos y preferencias. La disponibilidad y los precios se confirmarán posteriormente."
+
+});
+
+Object.assign(window.travelTranslations.pt, {
+
+  stepAccommodation:
+    "Onde você gostaria de se hospedar?",
+
+  stayDescription:
+    "Informe se deseja que nossa equipe organize sua hospedagem durante a viagem.",
+
+  stayYesTitle:
+    "Sim, incluir hospedagem",
+
+  stayYesDescription:
+    "Gostaria de receber propostas personalizadas de hospedagem.",
+
+  stayNoTitle:
+    "Não, organizarei minha hospedagem",
+
+  stayNoDescription:
+    "Prefiro organizar minha própria estadia.",
+
+  stayPlaceholder:
+    "Hotel boutique, quarto duplo, café da manhã incluso...",
+
+  stayReviewNote:
+    "Nossa equipe buscará hospedagem conforme seus destinos e preferências. A disponibilidade e os preços serão confirmados posteriormente."
+
+});

@@ -8,7 +8,10 @@
 <link rel="stylesheet" href="/responsive.css">
 <link rel="stylesheet" href="/accessibility.css">
 <link rel="stylesheet" href="/submission.css">
+<link rel="stylesheet" href="/journey-planner.css">
+
 <script defer src="/translations.js"></script>
+<script defer src="/journey-planner.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body class="design-page">
@@ -30,7 +33,6 @@
     </select>
   </nav>
 </header>
-
 <main id="main-content" tabindex="-1">
 <section id="journey" class="journey">
   <div class="journey-heading section-title">
@@ -40,25 +42,88 @@
   </div>
 
   <div class="journey-layout">
-    <aside class="journey-aside">
-      <div class="journey-aside-copy">
-        <p class="eyebrow" data-i18n="journeyAsideEyebrow">A JOURNEY THAT FEELS LIKE YOU</p>
-        <h2 data-i18n="journeyAsideTitle">From a first idea to a map full of possibility.</h2>
-        <p data-i18n="journeyAsideDescription">Choose the places, pace, and experiences that make you feel most alive. A real travel specialist will take it from here.</p>
+    
+<aside class="journey-aside planner-summary">
+
+  <div class="planner-summary-cover">
+
+    <p class="planner-summary-eyebrow">
+      TRAVEL BEYOND TOURS
+    </p>
+
+    <h2 data-i18n="plannerSummaryTitle">
+      Your journey
+    </h2>
+
+    <p data-i18n="plannerSummaryHint">
+      Every great journey begins with an idea.
+    </p>
+
+  </div>
+
+  <div class="planner-summary-content">
+
+    <dl class="planner-summary-list">
+
+      <div class="planner-summary-row">
+        <dt data-i18n="wizardDestination">
+          Destinations
+        </dt>
+        <dd id="summary-destinations">—</dd>
       </div>
-      <div class="journey-route-art" aria-hidden="true">
-        <span class="route-sun"></span>
-        <span class="route-line"></span>
-        <span class="route-pin route-pin-start"></span>
-        <span class="route-pin route-pin-end"></span>
-        <span class="route-leaf route-leaf-one"></span>
-        <span class="route-leaf route-leaf-two"></span>
+
+      <div class="planner-summary-row">
+        <dt data-i18n="plannerDates">
+          Travel dates
+        </dt>
+        <dd id="summary-dates">—</dd>
       </div>
-      <div class="journey-aside-note">
-        <span class="journey-note-icon" aria-hidden="true">✦</span>
-        <p data-i18n="journeyAsideNote">No fixed package. Just thoughtful travel, shaped around you.</p>
+
+      <div class="planner-summary-row">
+        <dt data-i18n="plannerCalculatedDuration">
+          Duration
+        </dt>
+        <dd id="summary-duration">—</dd>
       </div>
-    </aside>
+
+      <div class="planner-summary-row">
+        <dt data-i18n="plannerTravelers">
+          Travelers
+        </dt>
+        <dd id="summary-travelers">2</dd>
+      </div>
+
+      <div class="planner-summary-row">
+        <dt data-i18n="wizardInterests">
+          Interests
+        </dt>
+        <dd id="summary-interests">—</dd>
+      </div>
+
+      <div class="planner-summary-row">
+        <dt data-i18n="wizardStay">
+          Accommodation
+        </dt>
+        <dd id="summary-accommodation">—</dd>
+      </div>
+
+    </dl>
+
+    <div class="planner-summary-note">
+
+      <span aria-hidden="true">✦</span>
+
+      <p data-i18n="journeyAsideNote">
+        No fixed package. Just thoughtful travel,
+        shaped around you.
+      </p>
+
+    </div>
+
+  </div>
+
+</aside>
+
 
     <div class="journey-form-card">
       <ol class="journey-stepper"
@@ -99,29 +164,114 @@
       </div>
     </div>
 
-    <div class="step">
-      <h3 data-i18n="stepTiming">2. When and for how long?</h3>
-      <div class="field-row">
-        <div>
-          <label for="travel-start-date" data-i18n="travelStartDateLabel">Start date</label>
-          <input id="travel-start-date" type="date" required>
-        </div>
-        <div>
-          <label for="travel-end-date" data-i18n="travelEndDateLabel">End date</label>
-          <input id="travel-end-date" type="date" required>
-        </div>
-      </div>
-      <div class="field-row">
-        <div>
-          <label for="duration-days" data-i18n="durationLabel">How many days?</label>
-          <input id="duration-days" name="duration_days" type="number" min="1" max="90" value="7" required>
-        </div>
-        <div>
-          <label for="travelers" data-i18n="travelersLabel">How many travelers?</label>
-          <input id="travelers" name="travelers" type="number" min="1" max="30" value="2" required>
-        </div>
-      </div>
+    
+<div class="step journey-timing">
+
+  <h3 data-i18n="stepTiming">
+    When would you like to travel?
+  </h3>
+
+  <p class="step-hint" data-i18n="plannerTimingHint">
+    Choose your dates. We calculate the duration for you.
+  </p>
+
+  <div class="planner-dates">
+
+    <div class="planner-date-field">
+      <label for="travel-start-date"
+             data-i18n="travelStartDateLabel">
+        Start date
+      </label>
+
+      <input id="travel-start-date"
+             type="date"
+             required>
     </div>
+
+    <div class="planner-date-field">
+      <label for="travel-end-date"
+             data-i18n="travelEndDateLabel">
+        End date
+      </label>
+
+      <input id="travel-end-date"
+             type="date"
+             required>
+    </div>
+
+  </div>
+
+  <input type="hidden"
+         id="duration-days"
+         name="duration_days"
+         value="">
+
+  <div class="planner-duration" aria-live="polite">
+
+    <div class="planner-duration-icon" aria-hidden="true">
+      <svg width="28" height="28"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="1.7"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="16" rx="3"/>
+        <path d="M16 3v4M8 3v4M3 10h18"/>
+        <path d="m9 15 2 2 4-4"/>
+      </svg>
+    </div>
+
+    <div class="planner-duration-copy">
+      <span data-i18n="plannerCalculatedDuration">
+        Calculated duration
+      </span>
+</small>
+    </div>
+
+  </div>
+
+  <div class="planner-travelers">
+
+    <div class="planner-travelers-copy">
+      <label for="travelers" data-i18n="travelersLabel">
+        How many travelers?
+      </label>
+
+      <small data-i18n="plannerTravelersHint">
+        Include everyone joining the journey.
+      </small>
+    </div>
+
+    <div class="planner-counter">
+
+      <button type="button"
+              id="travelers-minus"
+              data-i18n-aria-label="plannerRemoveTraveler"
+              aria-label="Remove traveler">
+        −
+      </button>
+
+      <input id="travelers"
+             name="travelers"
+             type="number"
+             min="1"
+             max="30"
+             value="2"
+             required>
+
+      <button type="button"
+              id="travelers-plus"
+              data-i18n-aria-label="plannerAddTraveler"
+              aria-label="Add traveler">
+        +
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
 
     <div class="step">
       <h3 data-i18n="stepMotives">3. What inspires your trip?</h3>
@@ -137,42 +287,112 @@
       </div>
     </div>
 
-    <div class="step">
-      <h3 data-i18n="stepAccommodation">4. Would you like us to include accommodation?</h3>
-      <div class="radio-row">
-        <label class="choice"><input type="radio" name="include_accommodation" value="true" required><span data-i18n="yes">Yes</span></label>
-        <label class="choice"><input type="radio" name="include_accommodation" value="false" required><span data-i18n="no">No</span></label>
+    
+<div class="step">
+
+  <h3 data-i18n="stepAccommodation">
+    Would you like us to include accommodation?
+  </h3>
+
+  <p class="step-hint"
+     data-i18n="stayDescription">
+    Tell us if you would like our team to arrange
+    accommodation during your journey.
+  </p>
+
+  <div class="stay-choice-grid">
+
+    <label class="choice stay-choice">
+
+      <input type="radio"
+             name="include_accommodation"
+             value="true"
+             required>
+
+      <span class="stay-choice-copy">
+
+        <strong data-i18n="stayYesTitle">
+          Yes, include accommodation
+        </strong>
+
+        <small data-i18n="stayYesDescription">
+          I would like personalized accommodation proposals.
+        </small>
+
+      </span>
+
+    </label>
+
+    <label class="choice stay-choice">
+
+      <input type="radio"
+             name="include_accommodation"
+             value="false"
+             required>
+
+      <span class="stay-choice-copy">
+
+        <strong data-i18n="stayNoTitle">
+          No, I will arrange my accommodation
+        </strong>
+
+        <small data-i18n="stayNoDescription">
+          I prefer to organize my own stay.
+        </small>
+
+      </span>
+
+    </label>
+
+  </div>
+
+  <div id="accommodation-options" hidden>
+
+    <div class="stay-preferences">
+
+      <label for="accommodation-preferences"
+             data-i18n="accommodationPreferencesLabel">
+        Accommodation preferences (optional)
+      </label>
+
+      <textarea
+        id="accommodation-preferences"
+        name="accommodation_preferences"
+        maxlength="500"
+        rows="4"
+        data-i18n-placeholder="stayPlaceholder"
+        placeholder="Boutique hotel, double room, breakfast included...">
+      </textarea>
+
+      <div class="stay-notice">
+
+        <svg width="24"
+             height="24"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round">
+
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 11v5M12 8h.01"/>
+
+        </svg>
+
+        <p data-i18n="stayReviewNote">
+          Our team will look for accommodation based on
+          your destinations and preferences.
+          Availability and prices will be confirmed later.
+        </p>
+
       </div>
-      <div id="accommodation-options" hidden>
-        <h4 data-i18n="accommodationPartnersTitle">Stay with our trusted partners</h4>
-        <p class="step-hint" data-i18n="accommodationPartnersDescription">Select any partner hotel you'd like us to consider.</p>
-        <div class="hotel-choice-grid">
-          <label class="hotel-choice">
-            <input type="checkbox" name="hotel_options" value="Explore Hotel">
-            <span class="hotel-choice-image"><img src="/assets/explore-hotel.jpg" alt="Hotel Explora en Torres del Paine" data-i18n-alt="hotelExploreAlt" loading="lazy" decoding="async"></span>
-            <span class="hotel-choice-copy"><strong>Explore Hotel</strong><small data-i18n="hotelExploreLocation">Torres del Paine · Patagonia</small></span>
-          </label>
-          <label class="hotel-choice">
-            <input type="checkbox" name="hotel_options" value="Casa Marín">
-            <span class="hotel-choice-image hotel-photo-pending"><span data-i18n="hotelPhotoPending">Property photo pending</span></span>
-            <span class="hotel-choice-copy"><strong>Casa Marín</strong><small data-i18n="hotelMarinLocation">Lo Abarca · San Antonio</small></span>
-          </label>
-          <label class="hotel-choice">
-            <input type="checkbox" name="hotel_options" value="The Singular">
-            <span class="hotel-choice-image"><img src="/assets/the-singular.jpg" alt="The Singular hotel entrance" data-i18n-alt="hotelSingularAlt" loading="lazy" decoding="async"></span>
-            <span class="hotel-choice-copy"><strong>The Singular</strong><small data-i18n="hotelSingularLocation">Puerto Natales · Patagonia</small></span>
-          </label>
-          <label class="hotel-choice">
-            <input type="checkbox" name="hotel_options" value="Casa Real at Viña Santa Rita">
-            <span class="hotel-choice-image hotel-photo-pending"><span data-i18n="hotelPhotoPending">Property photo pending</span></span>
-            <span class="hotel-choice-copy"><strong>Casa Real at Viña Santa Rita</strong><small data-i18n="hotelCasaRealLocation">Alto Jahuel · Maipo Valley</small></span>
-          </label>
-        </div>
-        <label for="accommodation-preferences" data-i18n="accommodationPreferencesLabel">Other accommodation preferences (optional)</label>
-        <textarea id="accommodation-preferences" name="accommodation_preferences" maxlength="500" data-i18n-placeholder="accommodationPreferencesPlaceholder" placeholder="For example: twin rooms or an eco-lodge"></textarea>
-        <p class="step-hint" data-i18n="accommodationNote">We will confirm accommodation availability and pricing with you.</p>
-      </div>
+
     </div>
+
+  </div>
+
+</div>
+
 
     <div class="step">
       <h3 data-i18n="stepContact">5. How can we reach you?</h3>
