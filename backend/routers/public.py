@@ -27,12 +27,16 @@ def _tour_price(db: Session, tour: Tour):
             TariffCard.travel_style == "*",
         )
         .order_by(
-    TariffCard.public_rate.asc(),
-    TariffCard.id.asc(),
-)
+            TariffCard.public_rate.asc(),
+            TariffCard.id.asc(),
+        )
+        .first()
     )
     if not tariff:
-        return {"base_price": None, "price_is_demo": None}
+        return {
+            "base_price": None,
+            "price_is_demo": None,
+        }
     return {
         "base_price": decimal_json(tariff.public_rate),
         "price_is_demo": tariff.is_demo,

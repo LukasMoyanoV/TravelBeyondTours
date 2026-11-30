@@ -245,6 +245,31 @@ class ProjectWorkflowTests(unittest.TestCase):
         self.assertEqual(len(response.json()), 5)
         self.assertEqual(len(queries), 2)
 
+    def test_tour_detail_price_matches_catalog(self):
+        self.tariff.travel_style = "*"
+        tour = Tour(
+            name="Patagonia Test",
+            destination="Patagonia",
+            category="Adventure",
+            base_price=1000,
+            duration_days=5,
+        )
+        self.db.add(tour)
+        self.db.commit()
+
+        catalog = self.client.get("/api/tours")
+        detail = self.client.get(f"/api/tours/{tour.id}")
+
+        self.assertEqual(catalog.status_code, 200)
+        self.assertEqual(detail.status_code, 200)
+        item = next(
+            item for item in catalog.json()
+            if item["id"] == tour.id
+        )
+        self.assertIsNotNone(detail.json()["base_price"])
+        for key in ("base_price", "price_is_demo", "currency"):
+            self.assertEqual(detail.json()[key], item[key])
+
     def test_operator_username_change_invalidates_existing_session(self):
         self._login()
         os.environ["OPERATOR_USERNAME"] = "new-operator"
