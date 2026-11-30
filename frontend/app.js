@@ -431,63 +431,154 @@ if (form) {
 }
 
 
+// ========================================
+// TOUR INQUIRIES
+// ========================================
+
 if (tourInquiryDialog && tourInquiryForm) {
-  const closeButton = document.getElementById("tour-inquiry-close");
+  const closeButton = document.getElementById(
+    "tour-inquiry-close"
+  );
+
+  const selectedTour = document.getElementById(
+    "tour-inquiry-selected"
+  );
+
+  // Open inquiry dialog from any tour card
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest(
-      "#signature-tour-grid [data-inquire-tour], " +
-      "#api-tour-grid [data-inquire-tour]"
+      "[data-inquire-tour]"
     );
 
     if (!button) return;
 
+    const tourName = button.dataset.inquireTour;
 
-  closeButton.addEventListener("click", () => tourInquiryDialog.close());
-  tourInquiryDialog.addEventListener("click", (event) => {
-    if (event.target === tourInquiryDialog) tourInquiryDialog.close();
+    if (!tourName) return;
+
+    tourInquiryForm.reset();
+
+    tourInquiryForm.elements.tour_name.value = tourName;
+
+    tourInquiryForm.elements.language.value =
+      currentLanguage;
+
+    selectedTour.textContent = tourName;
+
+    tourInquirySuccess.hidden = true;
+    tourInquiryForm.hidden = false;
+    tourInquiryError.hidden = true;
+    tourInquiryError.textContent = "";
+
+    tourInquirySubmit.disabled = false;
+
+    tourInquirySubmit.textContent =
+      text("tourInquirySend");
+
+    if (!tourInquiryDialog.open) {
+      tourInquiryDialog.showModal();
+    }
+
+    document.getElementById(
+      "tour-inquiry-first-name"
+    )?.focus();
   });
+
+  // Close dialog
+
+  closeButton?.addEventListener("click", () => {
+    tourInquiryDialog.close();
+  });
+
+  // Close when clicking outside
+
+  tourInquiryDialog.addEventListener("click", (event) => {
+    if (event.target === tourInquiryDialog) {
+      tourInquiryDialog.close();
+    }
+  });
+
+  // Reset dialog after closing
+
   tourInquiryDialog.addEventListener("close", () => {
     tourInquiryForm.reset();
-    tourInquiryForm.elements.language.value = currentLanguage;
+
+    tourInquiryForm.elements.language.value =
+      currentLanguage;
+
     tourInquiryForm.hidden = false;
     tourInquirySuccess.hidden = true;
     tourInquiryError.hidden = true;
     tourInquiryError.textContent = "";
+
     tourInquirySubmit.disabled = false;
-    tourInquirySubmit.textContent = text("tourInquirySend");
+
+    tourInquirySubmit.textContent =
+      text("tourInquirySend");
   });
 
-  tourInquiryForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!tourInquiryForm.checkValidity()) {
-      tourInquiryForm.reportValidity();
-      return;
-    }
+  // Submit tour inquiry
 
-    const formData = new FormData(tourInquiryForm);
-    const data = Object.fromEntries(formData.entries());
-    data.consent = formData.get("consent") === "true";
-    tourInquirySubmit.disabled = true;
-    tourInquirySubmit.textContent = text("tourInquirySending");
-    tourInquiryError.hidden = true;
+  tourInquiryForm.addEventListener(
+    "submit",
+    async (event) => {
+      event.preventDefault();
 
-    try {
-      const payload = await requestJson("/api/tour-inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      tourInquiryForm.hidden = true;
-      tourInquirySuccess.textContent = `${text("tourInquirySent")} ${text("requestId")}: ${payload.inquiry_id}`;
-      tourInquirySuccess.hidden = false;
-    } catch (error) {
-      tourInquiryError.textContent = error.message || text("requestError");
-      tourInquiryError.hidden = false;
-      tourInquirySubmit.disabled = false;
-      tourInquirySubmit.textContent = text("tourInquirySend");
+      if (tourInquirySubmit.disabled) return;
+
+      if (!tourInquiryForm.checkValidity()) {
+        tourInquiryForm.reportValidity();
+        return;
+      }
+
+      const formData = new FormData(tourInquiryForm);
+      const data = Object.fromEntries(formData.entries());
+
+      data.consent = formData.get("consent") === "true";
+      data.language = currentLanguage;
+
+      tourInquirySubmit.disabled = true;
+
+      tourInquirySubmit.textContent =
+        text("tourInquirySending");
+
+      tourInquiryError.hidden = true;
+
+      try {
+        const payload = await requestJson(
+          "/api/tour-inquiries",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+          }
+        );
+
+        tourInquiryForm.hidden = true;
+
+        tourInquirySuccess.textContent =
+          `${text("tourInquirySent")} ` +
+          `${text("requestId")}: ${payload.inquiry_id}`;
+
+        tourInquirySuccess.hidden = false;
+
+      } catch (error) {
+        tourInquiryError.textContent =
+          error.message || text("requestError");
+
+        tourInquiryError.hidden = false;
+
+      } finally {
+        tourInquirySubmit.disabled = false;
+
+        tourInquirySubmit.textContent =
+          text("tourInquirySend");
+      }
     }
-  });
+  );
 }
 
 // INICIALIZAR MAPA DE DESTINOS

@@ -37,6 +37,151 @@
     return element;
   }
 
+  const destinationImages = {
+    "patagonia": {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Perito_Moreno_Argentina.jpg/1280px-Perito_Moreno_Argentina.jpg",
+      author: "Sionvalais",
+      license: "CC BY-SA 3.0",
+      source: "Perito_Moreno_Argentina.jpg"
+    },
+
+    "atacama": {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Valle_de_la_Luna,_San_Pedro_de_Atacama,_Chile,_2016-02-01,_DD_182-184_HDR.JPG/1280px-Valle_de_la_Luna,_San_Pedro_de_Atacama,_Chile,_2016-02-01,_DD_182-184_HDR.JPG",
+      author: "Diego Delso (delso.photo)",
+      license: "CC BY-SA 4.0",
+      source: "Valle_de_la_Luna,_San_Pedro_de_Atacama,_Chile,_2016-02-01,_DD_182-184_HDR.JPG"
+    },
+
+    "chiloe": {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Palafitos_Chiloe.jpg/1280px-Palafitos_Chiloe.jpg",
+      author: "Cplandco",
+      license: "CC BY-SA 4.0",
+      source: "Palafitos_Chiloe.jpg"
+    },
+
+    "uyuni": {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Bolivia_-_Salar_de_Uyuni_01.jpg/1280px-Bolivia_-_Salar_de_Uyuni_01.jpg",
+      author: "P. Hughes",
+      license: "CC BY 4.0",
+      source: "Bolivia_-_Salar_de_Uyuni_01.jpg"
+    },
+
+    "cusco": {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Cusco_Plaza_de_Armas.jpg/1280px-Cusco_Plaza_de_Armas.jpg",
+      author: "Sucram Yef",
+      license: "CC BY 2.0",
+      source: "Cusco_Plaza_de_Armas.jpg"
+    },
+
+    "iguazu": {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Cataratas_do_Iguaçu,_Iguazu_Falls.jpg/1280px-Cataratas_do_Iguaçu,_Iguazu_Falls.jpg",
+      author: "Gruhh",
+      license: "CC BY-SA 4.0",
+      source: "Cataratas_do_Iguaçu,_Iguazu_Falls.jpg"
+    },
+
+    "torres del paine": {
+      url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Torres_del_Paine_and_glacier_lake.jpg/1280px-Torres_del_Paine_and_glacier_lake.jpg",
+      author: "ThartmannWiki",
+      license: "CC BY-SA 4.0",
+      source: "Torres_del_Paine_and_glacier_lake.jpg"
+    }
+  };
+
+  function normalizeDestination(destination) {
+    return String(destination || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  function createTourImage(tour) {
+    const figure = createElement(
+      "figure",
+      "catalog-media"
+    );
+
+    const key = normalizeDestination(tour.destination);
+
+    const photo = Object.hasOwn(destinationImages, key)
+      ? destinationImages[key]
+      : null;
+
+    const placeholder = createElement(
+      "div",
+      "catalog-image-placeholder",
+      translate("catalogImageUnavailable")
+    );
+
+    if (!photo) {
+      figure.append(placeholder);
+      return figure;
+    }
+
+    const image = document.createElement("img");
+
+    image.className = "catalog-image";
+    image.alt = tour.destination;
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.referrerPolicy = "no-referrer";
+    image.width = 1280;
+    image.height = 720;
+
+    const credit = createElement(
+      "figcaption",
+      "catalog-image-credit"
+    );
+
+    const source = document.createElement("a");
+
+    source.href =
+      "https://commons.wikimedia.org/wiki/File:" +
+      encodeURIComponent(photo.source);
+
+    source.target = "_blank";
+    source.rel = "noopener noreferrer";
+    source.textContent = photo.author;
+
+    const license = document.createElement("a");
+
+    const licensePaths = {
+      "CC BY 2.0": "by/2.0/",
+      "CC BY 4.0": "by/4.0/",
+      "CC BY-SA 2.0": "by-sa/2.0/",
+      "CC BY-SA 3.0": "by-sa/3.0/",
+      "CC BY-SA 4.0": "by-sa/4.0/"
+    };
+
+    license.href =
+      "https://creativecommons.org/licenses/" +
+      licensePaths[photo.license];
+
+    license.target = "_blank";
+    license.rel = "noopener noreferrer";
+    license.textContent = photo.license;
+
+    credit.append(
+      source,
+      " · ",
+      license,
+      " · ",
+      translate("catalogReferencePhoto")
+    );
+
+    image.addEventListener("error", () => {
+      figure.replaceChildren(placeholder);
+    }, { once: true });
+
+    // Load photograph directly from its URL
+    image.src = photo.url;
+
+    figure.append(image, credit);
+
+    return figure;
+  }
+
   function createTourCard(tour) {
     const card = createElement("article", "catalog-card");
 
@@ -126,7 +271,11 @@
     button.dataset.inquireTour = tour.name;
 
     body.append(information, button);
-    card.append(header, body);
+    card.append(
+      createTourImage(tour),
+      header,
+      body
+    );
 
     return card;
   }

@@ -737,7 +737,9 @@ Object.assign(window.travelTranslations.en, {
   catalogDemoTariff: "DEMO rate",
   catalogInquire: "Ask about this tour",
   catalogCountSingle: "{count} tour listed",
-  catalogCount: "{count} tours listed"
+  catalogCount: "{count} tours listed",
+  catalogImageUnavailable: "Image unavailable",
+  catalogReferencePhoto: "Reference photo"
 });
 
 Object.assign(window.travelTranslations.es, {
@@ -754,7 +756,9 @@ Object.assign(window.travelTranslations.es, {
   catalogDemoTariff: "Tarifa DEMO",
   catalogInquire: "Consultar por este tour",
   catalogCountSingle: "{count} tour publicado",
-  catalogCount: "{count} tours publicados"
+  catalogCount: "{count} tours publicados",
+  catalogImageUnavailable: "Imagen no disponible",
+  catalogReferencePhoto: "Foto de referencia"
 });
 
 Object.assign(window.travelTranslations.pt, {
@@ -771,5 +775,7 @@ Object.assign(window.travelTranslations.pt, {
   catalogDemoTariff: "Tarifa DEMO",
   catalogInquire: "Consultar este tour",
   catalogCountSingle: "{count} tour publicado",
-  catalogCount: "{count} tours publicados"
+  catalogCount: "{count} tours publicados",
+  catalogImageUnavailable: "Imagem indisponível",
+  catalogReferencePhoto: "Foto de referência"
 });
