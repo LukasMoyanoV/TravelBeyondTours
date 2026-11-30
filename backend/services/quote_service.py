@@ -16,6 +16,7 @@ from ..schemas import ApprovalRequest, QuotePriceUpdate
 def _quote_dict(quote: Quote):
     return {
         "quote_id": quote.id,
+        "created_at": quote.created_at,
         "request_id": quote.request_id,
         "destination": quote.request.destination,
         "destinations": quote.request.destinations,

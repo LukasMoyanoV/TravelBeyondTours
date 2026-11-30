@@ -1,0 +1,12 @@
+.operator-page .catalog-admin-toolbar {display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
+.operator-page .catalog-admin-toolbar label {flex:1 1 230px;min-width:0}
+.operator-page .catalog-admin-toolbar select, .operator-page .catalog-admin-form input, .operator-page .catalog-admin-form textarea, .operator-page .catalog-admin-form select {width:100%;min-width:0;max-width:100%;font-size:15px}
+.operator-page .catalog-admin-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:none;padding:20px;background:#fffdf8;border:1px solid #dce5d8;border-radius:16px}
+.operator-page .catalog-admin-form .wide {grid-column:1/-1}
+.operator-page .catalog-admin-form input[type=checkbox] {width:auto}
+.operator-page .catalog-admin-form button,.operator-page .catalog-admin-toolbar button {min-height:44px;background:#28644f;color:white}
+.operator-page .manual-quote-form,.operator-page .demo-payment-form {grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:12px}
+.operator-page .manual-quote-form select {width:100%}
+.operator-page .quote-filter-row {display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.operator-page .quote-filter-row label {flex:1 1 180px}
+@media(max-width:600px){.operator-page .catalog-admin-form{grid-template-columns:minmax(0,1fr);padding:14px}}

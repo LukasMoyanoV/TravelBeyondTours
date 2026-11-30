@@ -72,7 +72,7 @@ def public_config():
 
 @router.get("/api/tours")
 def get_tours(db: Session = Depends(get_db)):
-    tours = db.query(Tour).all()
+    tours = db.query(Tour).filter(Tour.is_active.is_(True)).order_by(Tour.id).all()
 
     if not tours:
         return []
@@ -114,6 +114,7 @@ def get_tours(db: Session = Depends(get_db)):
             "destination": tour.destination,
             "category": tour.category,
             "description": tour.description,
+            "translations": tour.translations or {},
             **prices.get(
                 tour.destination,
                 {
@@ -130,7 +131,7 @@ def get_tours(db: Session = Depends(get_db)):
 
 @router.get("/api/tours/{tour_id}")
 def get_tour(tour_id: int, db: Session = Depends(get_db)):
-    tour = db.query(Tour).filter(Tour.id == tour_id).first()
+    tour = db.query(Tour).filter(Tour.id == tour_id, Tour.is_active.is_(True)).first()
     if not tour:
         raise HTTPException(404, "Tour no encontrado.")
 
@@ -140,6 +141,7 @@ def get_tour(tour_id: int, db: Session = Depends(get_db)):
         "destination": tour.destination,
         "category": tour.category,
         "description": tour.description,
+        "translations": tour.translations or {},
         **_tour_price(db, tour),
         "duration_days": tour.duration_days,
         "itinerary": [

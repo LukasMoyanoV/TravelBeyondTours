@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/responsive.css">
   <link rel="stylesheet" href="/accessibility.css">
+  <link rel="stylesheet" href="/operator-tools.css">
 </head>
 <body class="operator-page">
   <section id="login-panel" class="operator-login-screen">
@@ -52,6 +53,7 @@
         <button type="button" class="operator-nav-item" data-view="journeys"><span aria-hidden="true">⌁</span>Todos los viajes</button>
         <button type="button" class="operator-nav-item" data-view="inquiries"><span aria-hidden="true">✉</span>Consultas de tours<i id="tour-inquiry-nav-count">0</i></button>
         <button type="button" class="operator-nav-item" data-view="history"><span aria-hidden="true">◷</span>Historial</button>
+        <button type="button" class="operator-nav-item" data-view="catalog"><span aria-hidden="true">▤</span>Catálogo</button>
         <button type="button" class="operator-nav-item" data-view="integrations"><span aria-hidden="true">⤳</span>Integraciones</button>
       </nav>
       <div class="operator-sidebar-bottom">
@@ -134,6 +136,10 @@
           <div><p class="operator-eyebrow">CENTRO DE DECISIONES</p><h1>Nuevas solicitudes</h1><p>Revisa el itinerario, ajusta la tarifa y aprueba o rechaza cada cotización.</p></div>
           <label class="operator-search">Buscar solicitudes<input id="pending-search" type="search" placeholder="Nombre, destino o correo"></label>
         </div>
+        <div class="quote-filter-row">
+          <label>Tipo de solicitud<select id="pending-kind"><option value="all">Todas</option><option value="manual">Manuales</option><option value="auto">Con cotización</option></select></label>
+          <label>Orden<select id="pending-order"><option value="oldest">Más antiguas</option><option value="newest">Más recientes</option></select></label>
+        </div>
         <div id="pending-quotes" class="quote-list"></div>
       </section>
 
@@ -150,6 +156,7 @@
           <div><p class="operator-eyebrow">REGISTRO DE DECISIONES</p><h1>Historial de cotizaciones</h1><p>Revisa aprobaciones, rechazos y quién tomó cada decisión.</p></div>
           <label class="operator-search">Buscar historial<input id="history-search" type="search" placeholder="Nombre, destino o correo"></label>
         </div>
+        <div class="quote-filter-row"><label>Estado<select id="history-kind"><option value="all">Todos</option><option value="APPROVED">Aprobadas</option><option value="REJECTED">Rechazadas</option></select></label></div>
         <div id="quote-history" class="quote-list"></div>
       </section>
 
@@ -160,6 +167,29 @@
         </div>
         <div id="tour-inquiry-list" class="tour-inquiry-list"></div>
       </section>
+
+<section class="operator-view" data-view-panel="catalog" id="catalog-admin" hidden>
+  <div class="view-heading"><div><p class="operator-eyebrow">CATÁLOGO</p><h1>Administrar tours</h1><p>Crea, edita o archiva viajes. Los precios se calculan por tarifas, no desde este editor.</p></div></div>
+  <p id="catalog-admin-message" class="operator-alert" role="status" hidden></p>
+  <div class="catalog-admin-toolbar"><label>Tour<select id="catalog-admin-select"><option value="">Nuevo tour</option></select></label><button id="catalog-admin-refresh" type="button">Actualizar catálogo</button></div>
+  <form id="catalog-admin-form" class="catalog-admin-form">
+    <label>Nombre original (español)<input name="name" maxlength="150" required></label>
+    <label>Destino<select name="destination" required>
+      <option>Santiago</option><option>Valparaíso</option><option>Wine Country</option><option>Andes Mountains</option><option>Patagonia</option><option>Argentina</option><option>Rio de Janeiro</option><option>Atacama</option><option>Torres del Paine</option><option>Chiloé</option><option>Uyuni</option><option>Cusco</option><option>Iguazú</option>
+    </select></label>
+    <label>Categoría<input name="category" maxlength="100" required value="Nature"></label>
+    <label>Duración (días)<input name="duration_days" type="number" min="1" max="90" value="7" required></label>
+    <label class="wide">Descripción original<textarea name="description" maxlength="4000"></textarea></label>
+    <label>Nombre EN<input name="name_en" maxlength="150"></label>
+    <label>Nombre PT<input name="name_pt" maxlength="150"></label>
+    <label>Descripción EN<textarea name="description_en" maxlength="4000"></textarea></label>
+    <label>Descripción PT<textarea name="description_pt" maxlength="4000"></textarea></label>
+    <label class="wide">Itinerario (JSON: lista de día, título y descripción)<textarea name="itinerary" rows="8" spellcheck="false">[]</textarea></label>
+    <p class="wide">Ejemplo: [{"day":1,"title":"Llegada","description":"Recepción"}]. No es obligatorio completar todos los días.</p>
+    <label class="wide"><input name="is_active" type="checkbox" checked> Publicar tour (desmarcar para archivar)</label>
+    <button class="wide" type="submit">Guardar tour</button>
+  </form>
+</section>
 
       <section class="operator-view" data-view-panel="integrations" hidden>
         <div class="view-heading">
@@ -184,6 +214,7 @@ const dashboardState = {
   history: [],
   inquiries: [],
   events: [],
+  payments: [],
   username: ""
 };
 const viewTitles = {
@@ -193,7 +224,8 @@ const viewTitles = {
   journeys: "Todos los viajes",
   inquiries: "Consultas de tours",
   history: "Historial de cotizaciones",
-  integrations: "Integraciones"
+  integrations: "Integraciones",
+  catalog: "Catálogo"
 };
 
 function escapeHtml(value) {
@@ -371,7 +403,9 @@ function renderQuote(quote, historical = false) {
           <p class="breakdown-total">Total de la cotización <strong>${formatAmount(quote.total, currency)}</strong></p>
         </details>
         ${demo}
+        ${breakdown.manual_reason ? `<p><strong>Cotización manual:</strong> ${escapeHtml(breakdown.manual_reason)} · ${escapeHtml(breakdown.manual_created_by)}</p>` : ""}
         ${decision}
+        ${historical ? (window.paymentControls?.(quote) || "") : ""}
       </div>
       ${actions}
     </article>`;
@@ -412,7 +446,7 @@ function renderDashboard() {
     pendingTotal + dashboardState.history.length;
   const approved = dashboardState.history.filter((quote) => quote.status === "APPROVED").length;
   const rejected = dashboardState.history.filter((quote) => quote.status === "REJECTED").length;
-  const syncPending = dashboardState.events.filter((event) => event.status !== "succeeded").length;
+  const syncPending = new Set([...dashboardState.pending, ...dashboardState.history].filter(q => q.integration_sync_status !== "synced").map(q => q.request_id)).size;
   document.getElementById("stat-pending").textContent = pendingTotal;
   document.getElementById("stat-total").textContent = total;
   document.getElementById("stat-approved").textContent = approved;
@@ -530,6 +564,7 @@ function renderManualRequest(request) {
         No existe una tarifa compatible con esta solicitud.
         Se requiere revisión manual.
       </p>
+      ${window.manualQuoteControls?.(request) || ""}
     </article>
   `;
 }
@@ -548,10 +583,13 @@ function renderPending() {
     request => quoteMatches(request, query)
   );
 
-  const cards = [
-    ...manual.map(renderManualRequest),
-    ...quotes.map(quote => renderQuote(quote))
-  ];
+  const kind = document.getElementById("pending-kind").value;
+  const order = document.getElementById("pending-order").value === "newest" ? -1 : 1;
+  const rows = [
+    ...(kind !== "auto" ? manual.map(row => ({row, manual: true})) : []),
+    ...(kind !== "manual" ? quotes.map(row => ({row, manual: false})) : [])
+  ].sort((a, b) => order * ((Date.parse(a.row.created_at) || 0) - (Date.parse(b.row.created_at) || 0)));
+  const cards = rows.map(item => item.manual ? renderManualRequest(item.row) : renderQuote(item.row));
 
   document.getElementById("pending-quotes").innerHTML =
     cards.length
@@ -562,7 +600,8 @@ function renderPending() {
 
 function renderHistory() {
   const query = document.getElementById("history-search").value.trim();
-  const quotes = dashboardState.history.filter((quote) => quoteMatches(quote, query));
+  const kind = document.getElementById("history-kind").value;
+  const quotes = dashboardState.history.filter(quote => quoteMatches(quote, query) && (kind === "all" || quote.status === kind));
   document.getElementById("quote-history").innerHTML = quotes.length
     ? quotes.map((quote) => renderQuote(quote, true)).join("")
     : '<div class="operator-empty"><span aria-hidden="true">◷</span><p>Aún no hay decisiones registradas.</p></div>';
@@ -617,6 +656,9 @@ function showLogin() {
   loginPanel.hidden = false;
   operatorDashboard.hidden = true;
   dashboardState.username = "";
+  for (const key of ["pending", "manual", "history", "inquiries", "events", "payments"]) dashboardState[key] = [];
+  for (const id of ["pending-quotes", "quote-history", "all-journeys", "tour-inquiry-list", "integration-events", "recent-requests", "integration-overview"]) document.getElementById(id)?.replaceChildren();
+  document.dispatchEvent(new Event("travel:operator-logout"));
 }
 
 function showOperator(username) {
@@ -645,18 +687,20 @@ function navigateTo(view) {
 async function loadDashboard() {
   setMessage(operatorMessage, "");
   try {
-    const [pending, history, inquiries, manual] =
+    const [pending, history, inquiries, manual, payments] =
       await Promise.all([
         api("/api/operator/quotes"),
         api("/api/operator/quotes/history"),
         api("/api/operator/tour-inquiries"),
-        api("/api/operator/requests/manual")
+        api("/api/operator/requests/manual"),
+        api("/api/operator/payments")
       ]);
 
     dashboardState.manual = manual;
     dashboardState.pending = pending;
     dashboardState.history = history;
     dashboardState.inquiries = inquiries;
+    dashboardState.payments = payments;
     try {
       dashboardState.events = await api("/api/operator/integration-events?limit=100");
       setMessage(integrationMessage, "");
@@ -793,5 +837,6 @@ api("/api/operator/auth/me")
     if (error.status !== 401) setMessage(loginMessage, error.message, true);
   });
 </script>
+<script src="/operator-tools.js"></script>
 </body>
 </html>

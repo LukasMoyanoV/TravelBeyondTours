@@ -10,6 +10,10 @@ from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 
 _SQLITE_ADDITIONS = {
+    "tours": {
+        "is_active": "BOOLEAN NOT NULL DEFAULT 1",
+        "translations": "JSON NOT NULL DEFAULT '{}'",
+    },
     "customers": {
         "first_name": "VARCHAR(100) NOT NULL DEFAULT ''",
         "last_name": "VARCHAR(100) NOT NULL DEFAULT ''",

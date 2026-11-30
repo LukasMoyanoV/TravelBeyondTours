@@ -220,3 +220,7 @@ def integration_events(
         }
         for event in events
     ]
+
+from .operator_tools import router as operator_tools_router
+
+router.include_router(operator_tools_router)

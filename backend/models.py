@@ -31,6 +31,8 @@ class Tour(Base):
     base_price = Column(Numeric(14, 2), nullable=False)
     duration_days = Column(Integer, default=1)
     image_url = Column(String(500), default="")
+    is_active = Column(Boolean, nullable=False, default=True)
+    translations = Column(JSON, nullable=False, default=dict)
 
     itineraries = relationship(
         "Itinerary", back_populates="tour", cascade="all, delete-orphan"
