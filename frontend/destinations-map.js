@@ -277,7 +277,7 @@
       ? translate(mapError)
       : "";
 
-    reset.disabled = !map;
+    reset.disabled = false;
   }
 
   function fitAllDestinations() {
@@ -428,9 +428,23 @@
     renderDestinations();
   });
 
-  // Initialize Leaflet
+  // Lazy initialization of Leaflet
 
-  if (typeof L !== "undefined") {
+  let mapInitialized = false;
+
+  function initializeMap() {
+    if (mapInitialized) return;
+
+    mapInitialized = true;
+
+    if (typeof L === "undefined") {
+      mapError = "mapUnavailable";
+      mapElement.hidden = true;
+
+      renderDestinations();
+      return;
+    }
+
     try {
       map = L.map(mapElement, {
         scrollWheelZoom: false
@@ -443,24 +457,48 @@
         {
           attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-          maxZoom: 19
+          maxZoom: 19,
+          updateWhenIdle: true,
+          updateWhenZooming: false,
+          keepBuffer: 2
         }
       );
 
+      let tileFailed = false;
+
+      tiles.on("loading", () => {
+        tileFailed = false;
+      });
+
       tiles.on("tileerror", () => {
+        tileFailed = true;
         mapError = "mapTilesUnavailable";
         renderStatus();
       });
 
       tiles.on("load", () => {
-        mapError = "";
+        mapError = tileFailed
+          ? "mapTilesUnavailable"
+          : "";
+
         renderStatus();
       });
 
       tiles.addTo(map);
 
+      renderDestinations();
+
+      fitAllDestinations();
+
+      if (select.value) {
+        select.dispatchEvent(new Event("change"));
+      }
+
     } catch (error) {
-      console.warn("Map initialization failed:", error);
+      console.warn(
+        "Map initialization failed:",
+        error
+      );
 
       if (map) {
         map.remove();
@@ -468,16 +506,42 @@
 
       map = null;
       markerLayer = null;
+      markers.clear();
+
       mapError = "mapUnavailable";
       mapElement.hidden = true;
-    }
 
-  } else {
-    mapError = "mapUnavailable";
-    mapElement.hidden = true;
+      renderDestinations();
+    }
   }
 
+  // Prepare the destination selector immediately
+
   renderDestinations();
-  fitAllDestinations();
+
+  // Load the map when approaching its section
+
+  if (
+    typeof L !== "undefined" &&
+    "IntersectionObserver" in window
+  ) {
+    const mapObserver = new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          initializeMap();
+        }
+      },
+      {
+        rootMargin: "300px",
+        threshold: 0
+      }
+    );
+
+    mapObserver.observe(mapElement);
+
+  } else {
+    initializeMap();
+  }
 
 })();

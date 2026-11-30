@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/responsive.css">
 <link rel="stylesheet" href="/accessibility.css">
+<script defer src="/translations.js"></script>
+<script defer src="/app.js"></script>
 </head>
 <body class="design-page">
 <a class="skip-link"
@@ -140,7 +142,7 @@
         <div class="hotel-choice-grid">
           <label class="hotel-choice">
             <input type="checkbox" name="hotel_options" value="Explore Hotel">
-            <span class="hotel-choice-image"><img src="/assets/explore-hotel.jpg" alt="Hotel Explora en Torres del Paine" data-i18n-alt="hotelExploreAlt"></span>
+            <span class="hotel-choice-image"><img src="/assets/explore-hotel.jpg" alt="Hotel Explora en Torres del Paine" data-i18n-alt="hotelExploreAlt" loading="lazy" decoding="async"></span>
             <span class="hotel-choice-copy"><strong>Explore Hotel</strong><small data-i18n="hotelExploreLocation">Torres del Paine · Patagonia</small></span>
           </label>
           <label class="hotel-choice">
@@ -150,7 +152,7 @@
           </label>
           <label class="hotel-choice">
             <input type="checkbox" name="hotel_options" value="The Singular">
-            <span class="hotel-choice-image"><img src="/assets/the-singular.jpg" alt="The Singular hotel entrance" data-i18n-alt="hotelSingularAlt"></span>
+            <span class="hotel-choice-image"><img src="/assets/the-singular.jpg" alt="The Singular hotel entrance" data-i18n-alt="hotelSingularAlt" loading="lazy" decoding="async"></span>
             <span class="hotel-choice-copy"><strong>The Singular</strong><small data-i18n="hotelSingularLocation">Puerto Natales · Patagonia</small></span>
           </label>
           <label class="hotel-choice">
@@ -203,7 +205,5 @@
 
 <a id="whatsapp-link" class="whatsapp" target="_blank" rel="noopener" hidden data-i18n="whatsappGeneral">Contact us on WhatsApp</a>
 
-<script src="/translations.js"></script>
-<script src="/app.js"></script>
 </body>
 </html>

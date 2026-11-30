@@ -121,7 +121,6 @@ function applyLanguage(language) {
     url.searchParams.set("lang", currentLanguage);
     link.href = url.toString();
   });
-  renderDestinations();
   renderSignatureTours();
   if (form) updateStep();
   updateWhatsApp();
@@ -292,7 +291,6 @@ async function requestJson(url, options = {}) {
 
 function updateWhatsApp() {
   renderDestinations();
-  renderSignatureTours();
   const whatsappLink = document.getElementById("whatsapp-link");
   const transferCta = document.getElementById("transfer-cta");
   if (!whatsappNumber) {
