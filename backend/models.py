@@ -184,11 +184,12 @@ class QuoteAdjustment(Base):
     quote = relationship("Quote")
 
 
+##editado
 class Payment(Base):
     __tablename__ = "payments"
     __table_args__ = (
-        UniqueConstraint("quote_id", name="uq_payments_quote_id"),
         CheckConstraint("amount > 0", name="ck_payment_positive_amount"),
+        UniqueConstraint("quote_id", name="uq_payments_quote_id"),
         Index(
             "uq_payments_external_transaction_id",
             "external_transaction_id",
@@ -198,11 +199,38 @@ class Payment(Base):
 
     id = Column(Integer, primary_key=True)
     quote_id = Column(Integer, ForeignKey("quotes.id"), nullable=False)
+
     amount = Column(Numeric(14, 2), nullable=False)
-    status = Column(String(50), default="PENDING")
-    provider = Column(String(50), default="DEMO")
+    currency = Column(String(3), nullable=False, default="CLP")
+    charged_amount = Column(Numeric(14, 0), nullable=True)
+    charged_currency = Column(String(3), nullable=True)
+
+    exchange_rate = Column(Numeric(18, 6), nullable=True)
+    exchange_rate_date = Column(Date, nullable=True)
+    exchange_rate_source = Column(String(100), nullable=True)
+
+    order_id = Column(String(200), nullable=True)
+    checkout_url = Column(String(1000), nullable=True)
+
+    provider = Column(String(50), nullable=False, default="MERCADOPAGO")
+    environment = Column(String(20), nullable=False, default="sandbox")
+
+    preference_id = Column(String(200), nullable=True)
     external_transaction_id = Column(String(200), nullable=True)
+
+    status = Column(String(50), nullable=False, default="PENDING")
+    status_detail = Column(String(200), nullable=True)
+    payment_method = Column(String(100), nullable=True)
+
+    init_point = Column(String(1000), nullable=True)
+    sandbox_init_point = Column(String(1000), nullable=True)
+
     created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+    )
 
     quote = relationship("Quote")
 
