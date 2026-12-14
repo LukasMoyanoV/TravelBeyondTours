@@ -61,6 +61,11 @@ def get_database_url() -> str:
             "Define la conexion en .env o PowerShell."
         )
 
+    if value.startswith("postgres://"):
+        value = value.replace("postgres://", "postgresql+psycopg://", 1)
+    elif value.startswith("postgresql://") and "+psycopg" not in value:
+        value = value.replace("postgresql://", "postgresql+psycopg://", 1)
+
     try:
         url = make_url(value)
     except (ArgumentError, ValueError):
