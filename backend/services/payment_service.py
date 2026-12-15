@@ -78,25 +78,25 @@ def create_quote_checkout(quote, db: Session):
         .first()
     )
 
-if existing:
-    if existing.checkout_url:
-        return {
-            "payment_id": existing.id,
-            "checkout_url": existing.checkout_url,
-            "status": existing.status,
-            "original_amount": str(existing.amount),
-            "original_currency": existing.currency,
-            "charged_amount": str(existing.charged_amount),
-            "charged_currency": existing.charged_currency,
-            "already_exists": True,
-        }
-    breakdown = quote.breakdown or {}
-    currency = str(breakdown.get("currency", "CLP")).upper()
+    if existing:
+        if existing.checkout_url:
+            return {
+                "payment_id": existing.id,
+                "checkout_url": existing.checkout_url,
+                "status": existing.status,
+                "original_amount": str(existing.amount),
+                "original_currency": existing.currency,
+                "charged_amount": str(existing.charged_amount),
+                "charged_currency": existing.charged_currency,
+                "already_exists": True,
+            }
+        breakdown = quote.breakdown or {}
+        currency = str(breakdown.get("currency", "CLP")).upper()
 
-    conversion = convert_to_clp(
-        Decimal(str(quote.total)),
-        currency,
-    )
+        conversion = convert_to_clp(
+            Decimal(str(quote.total)),
+            currency,
+        )
 
     customer = quote.request.customer
 
