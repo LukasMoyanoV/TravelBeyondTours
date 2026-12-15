@@ -1,4 +1,4 @@
-﻿import os
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -13,7 +13,7 @@ load_dotenv(
     override=False,
 )
 
-
+##editado
 DEFAULTS = {
     "APP_ENV": "development",
     "DATABASE_URL": "",
@@ -30,6 +30,9 @@ DEFAULTS = {
 
     "GOOGLE_MAPS_API_KEY": "",
     "STRIPE_SECRET_KEY": "",
+    "MERCADOPAGO_ACCESS_TOKEN": "",
+    "MERCADOPAGO_WEBHOOK_SECRET": "",
+    "PUBLIC_BASE_URL": "http://localhost:8000",
 
     "PIPEDRIVE_API_TOKEN": "",
     "PIPEDRIVE_API_BASE_URL": "",
@@ -38,6 +41,10 @@ DEFAULTS = {
     "PIPEDRIVE_APPROVED_STAGE_ID": "",
 
     "WHATSAPP_PHONE_NUMBER": "",
+
+    "BREVO_API_KEY": "",
+    "BREVO_SENDER_EMAIL": "",
+    "BREVO_SENDER_NAME": "TravelBeyondTours",
 }
 
 
