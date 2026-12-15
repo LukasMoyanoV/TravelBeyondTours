@@ -11,7 +11,11 @@ from ..integrations import sync_quote_status_to_pipedrive
 from ..money import decimal_json, money
 from ..models import Quote, QuoteAdjustment, TravelRequest
 from ..schemas import ApprovalRequest, QuotePriceUpdate
-
+##Nuevo imports
+from .payment_service import create_quote_checkout
+from .mercadopago_service import MercadoPagoError
+from .email_service import send_payment_email, EmailServiceError
+from .currency_service import CurrencyConversionError
 
 def _quote_dict(quote: Quote):
     return {
@@ -115,16 +119,21 @@ def adjust_quote_price(quote_id: int, data: QuotePriceUpdate, db: Session, usern
     }
 
 
+##actualizado
 def decide_quote(quote_id: int, data: ApprovalRequest, db: Session, username: str):
     quote = db.query(Quote).filter(Quote.id == quote_id).with_for_update().first()
+
     if not quote:
-        raise NotFoundError('Cotización no encontrada.')
+        raise NotFoundError("Cotización no encontrada.")
+
     if quote.status != "PENDING_HITL":
-        raise ConflictError('La cotización ya fue procesada.')
+        raise ConflictError("La cotización ya fue procesada.")
+
     if not data.approved and not data.rejection_reason:
-        raise BusinessValidationError('El motivo del rechazo es obligatorio.')
+        raise BusinessValidationError("El motivo del rechazo es obligatorio.")
 
     now = datetime.utcnow()
+
     if data.approved:
         quote.status = "APPROVED"
         quote.request.status = "APPROVED"
@@ -136,16 +145,55 @@ def decide_quote(quote_id: int, data: ApprovalRequest, db: Session, username: st
         quote.rejected_by = username
         quote.rejected_at = now
         quote.rejection_reason = data.rejection_reason
+
+    # La decisión queda guardada antes de iniciar las integraciones.
     db.commit()
 
     synced = sync_quote_status_to_pipedrive(db, quote)
-    return {
+
+    result = {
         "message": "Cotización aprobada." if data.approved else "Cotización rechazada.",
         "quote_id": quote.id,
         "status": quote.status,
         "total": decimal_json(quote.total),
         "pipedrive_sync": "synced" if synced else "pending_retry",
     }
+
+    # Solo se genera el checkout y se envía el correo si fue aprobada.
+    if data.approved:
+        try:
+            checkout = create_quote_checkout(quote, db)
+
+            result["payment_status"] = "checkout_created"
+            result["checkout_url"] = checkout["checkout_url"]
+
+            customer = quote.request.customer
+
+            try:
+                send_payment_email(
+                    customer_name=customer.name,
+                    customer_email=customer.email,
+                    quote_id=quote.id,
+                    original_amount=checkout["original_amount"],
+                    original_currency=checkout["original_currency"],
+                    charged_amount=checkout["charged_amount"],
+                    charged_currency=checkout["charged_currency"],
+                    checkout_url=checkout["checkout_url"],
+                )
+
+                result["email_status"] = "sent"
+
+            except EmailServiceError as exc:
+                result["email_status"] = "failed"
+                result["email_error"] = str(exc)
+
+        except (MercadoPagoError, CurrencyConversionError, ConflictError) as exc:
+            result["payment_status"] = "failed"
+            result["payment_error"] = str(exc)
+            result["email_status"] = "not_sent"
+
+    return result
+
 
 
 def retry_quote_sync(request_id: int, db: Session):
