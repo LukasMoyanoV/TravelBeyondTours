@@ -101,10 +101,10 @@ def create_quote_checkout(quote, db: Session):
     breakdown = quote.breakdown or {}
     currency = str(breakdown.get("currency", "CLP")).upper()
 
-    conversion = convert_to_clp^\(
+    conversion = convert_to_clp(
         Decimal(str(quote.total)),
         currency,
-    ^\)
+    )
 
     customer = quote.request.customer
 
